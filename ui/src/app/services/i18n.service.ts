@@ -1,15 +1,19 @@
 import { Injectable, Pipe, PipeTransform } from '@angular/core';
 import { SdkService } from './sdk.service';
+import { ClrCommonStringsService } from '@clr/angular';
 import { EN } from './i18n-en';
+import { CLARITY_FR } from './i18n-clarity-fr';
 
 /** Textes de l'interface : rédigés en français, traduits en anglais (i18n-en.ts) selon la langue du vSphere
  *  Client. Paramètres {0}, {1}… */
 @Injectable({ providedIn: 'root' })
 export class I18nService {
   readonly langue: string;
-  constructor(sdk: SdkService) {
+  constructor(sdk: SdkService, clarity: ClrCommonStringsService) {
     this.langue = sdk.langue();
     document.documentElement.lang = this.langue;
+    // textes internes des composants Clarity (anglais par défaut)
+    if (this.langue === 'fr') { clarity.localize(CLARITY_FR); }
   }
 
   t(fr: string, ...p: any[]): string {

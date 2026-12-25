@@ -1,5 +1,12 @@
 # Journal des versions — kstore vCenter Plugin
 
+## 1.1.3 — 2026-12-25
+
+- Interface en français : les textes internes des composants Clarity (libellés lus par les lecteurs d'écran,
+  pagination et filtres des grilles, boutons d'affichage des mots de passe, fenêtres, assistants) étaient en anglais
+  (« Show password », « Use left or right key to resize the column », « Select »…). Ils suivent maintenant la langue
+  de l'interface, dans le vSphere Client comme sur la page d'administration de l'appliance.
+
 ## 1.1.2 — 2026-12-25
 
 - **Page Ports** dans la page d'administration de l'appliance (onglet **Ports**, visible aussi sans connexion) :
