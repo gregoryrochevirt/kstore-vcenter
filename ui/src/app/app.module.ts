@@ -35,6 +35,8 @@ import { ReseauComponent } from './vues/reseau.component';
 import { PolitiqueComponent } from './actions/politique.component';
 import { UnmapComponent } from './actions/unmap.component';
 import { ReseauActionComponent } from './actions/reseau-action.component';
+import { PortsComponent } from './partage/ports.component';
+import { AproposComponent } from './partage/apropos.component';
 
 loadCoreIconSet();
 loadEssentialIconSet();
@@ -74,7 +76,8 @@ const routes: Routes = [
     GlobalComponent, CarteComponent, SurveillerComponent, PratiquesComponent, DsCarteComponent,
     DatastoreComponent, ApplianceComponent, AjoutSystemeComponent, CreerComponent, DeployerComponent,
     PratiquesActionComponent, DatastoreActionComponent, OperationModaleComponent, GraphiqueComponent,
-    CapaciteComponent, VmComponent, ReseauComponent, PolitiqueComponent, UnmapComponent, ReseauActionComponent],
+    CapaciteComponent, VmComponent, ReseauComponent, PolitiqueComponent, UnmapComponent, ReseauActionComponent,
+    PortsComponent, AproposComponent],
   imports: [BrowserModule, BrowserAnimationsModule, HttpClientModule, FormsModule, ClarityModule,
     RouterModule.forRoot(routes, { useHash: true })],
   bootstrap: [RacineComponent],

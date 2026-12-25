@@ -87,3 +87,48 @@ body[cds-theme=dark] .kvcp-graph-legende i.t { border-top-color: rgb(172, 186, 1
   font: inherit; font-size: 13px; padding: 2px 4px; cursor: pointer; }
 .kvcp-prefs select:focus { outline: 1px solid #fff; outline-offset: 2px; }
 .kvcp-prefs option { background: #1b2a32; color: #fff; }
+
+/* Page Ports (1.1.2) : schémas générés par tools/docs/schema-ports.py ; leurs couleurs sont des variables CSS (valeurs
+   claires par défaut dans le SVG), valeurs sombres ici, reprises de docs/ports.html. */
+.kvcp-ports { max-width: 76rem; }
+.kvcp-ports-titre { margin-top: 0.6rem; }
+.kvcp-ports-schema { overflow-x: auto; margin: 0.3rem 0 0.9rem 0; }
+.kvcp-ports-schema svg { display: block; max-width: 100%; height: auto; }
+.kvcp-ports-tab { overflow-x: auto; }
+.kvcp-ports-table { margin-top: 0.3rem; }
+.kvcp-ports-table td.kvcp-mono { font-size: 0.5rem; overflow-wrap: anywhere; word-break: break-all; }
+.kvcp-ports-zones { max-width: 40rem; }
+.kvcp-ports-nft { font-family: var(--cds-global-typography-monospace-font-family, monospace); font-size: 0.55rem;
+  overflow-x: auto; white-space: pre; }
+/* tableau des flux : largeurs fixes, aucune colonne poussée hors de la vue */
+.kvcp-ports-table[data-table=flux] { table-layout: fixed; width: 100%; }
+.kvcp-ports-table[data-table=flux] th, .kvcp-ports-table[data-table=flux] td { overflow-wrap: break-word; hyphens: auto; }
+.kvcp-ports-table[data-table=flux] th:nth-child(1) { width: 9%; } .kvcp-ports-table[data-table=flux] th:nth-child(2) { width: 10%; }
+.kvcp-ports-table[data-table=flux] th:nth-child(3) { width: 7%; } .kvcp-ports-table[data-table=flux] th:nth-child(4) { width: 7%; }
+.kvcp-ports-table[data-table=flux] th:nth-child(5) { width: 8%; } .kvcp-ports-table[data-table=flux] th:nth-child(6) { width: 19%; }
+.kvcp-ports-table[data-table=flux] th:nth-child(7) { width: 8%; } .kvcp-ports-table[data-table=flux] th:nth-child(8) { width: 9%; }
+.kvcp-ports-table[data-table=flux] th:nth-child(9) { width: 11%; } .kvcp-ports-table[data-table=flux] th:nth-child(10) { width: 12%; }
+.kvcp-proto { display: inline-block; padding: 0 0.3rem; border-radius: 0.45rem; border: 1px solid rgb(0, 114, 163);
+  color: rgb(0, 86, 122); font-weight: 600; font-size: 0.5rem; line-height: 0.8rem; }
+.kvcp-proto.udp { border-color: rgb(194, 84, 0); border-style: dashed; color: rgb(138, 60, 0); }
+.kvcp-proto.icmp { border-color: rgb(98, 117, 128); color: rgb(79, 97, 109); }
+body[cds-theme=dark] .kvcp-ports-schema {
+  --kp-fond: #1c2a33; --kp-cadre: #26353f; --kp-zone: #22323c; --kp-zone-bord: #6f808b; --kp-boite: #2b3a45;
+  --kp-bord: #8a9aa5; --kp-ico: #cfd8de; --kp-titre: #e9ecef; --kp-sous: #b4c0c8; --kp-tcp: #49afd9;
+  --kp-tcp-t: #8fd0ec; --kp-udp: #e8922f; --kp-udp-t: #f2b066; }
+body[cds-theme=dark] .kvcp-proto { border-color: rgb(73, 175, 217); color: rgb(143, 208, 236); }
+body[cds-theme=dark] .kvcp-proto.udp { border-color: rgb(232, 146, 47); color: rgb(242, 176, 102); }
+body[cds-theme=dark] .kvcp-proto.icmp { border-color: rgb(172, 186, 195); color: rgb(172, 186, 195); }
+
+/* À propos (1.1.2), sur le modèle de « À propos de kstore » */
+.kvcp-apropos { max-width: 44rem; padding-top: 0.6rem; }
+.kvcp-apropos-tete { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.7rem; }
+.kvcp-apropos-nom { font-size: 1.1rem; line-height: 1.2; }
+.kvcp-apropos-ver { color: var(--cds-alias-typography-color-300, var(--cds-global-typography-color-300)); }
+.kvcp-apropos-slogan { margin: 0 0 0.8rem 0; padding: 0.3rem 0.7rem; border-left: 3px solid rgb(0, 114, 163);
+  font-style: italic; font-size: 0.75rem; }
+.kvcp-apropos-slogan p { margin: 0; }
+.kvcp-apropos-slogan .kvcp-apropos-slogan-2 { margin-top: 0.2rem; font-size: 0.6rem;
+  color: var(--cds-alias-typography-color-300, var(--cds-global-typography-color-300)); }
+body[cds-theme=dark] .kvcp-apropos-slogan { border-left-color: rgb(73, 175, 217); }
+.kvcp-liens-libres { display: flex; justify-content: space-between; margin-top: 0.9rem; }

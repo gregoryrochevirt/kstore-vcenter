@@ -1,5 +1,21 @@
 # Journal des versions — kstore vCenter Plugin
 
+## 1.1.2 — 2026-12-25
+
+- **Page Ports** dans la page d'administration de l'appliance (onglet **Ports**, visible aussi sans connexion) :
+  trois schémas (plugin et un kstore ; plugin et cluster HA kstore à deux nœuds avec témoin ; déploiement d'un kstore
+  en VM par OVA et sur serveur physique par sa BMC), tableau des flux relevés dans le code (source, destination,
+  port, TCP / UDP, sens, service, obligatoire ou optionnel, chiffrement, défaut et où le changer), flux internes d'un
+  cluster HA kstore, pare-feu réel de l'appliance et règles de pare-feu prêtes à copier. Même contenu dans
+  `docs/ports.md` et dans la page autonome `docs/ports.html` (thème Auto / Clair / Sombre, français / anglais, sans
+  flash), produits par `tools/docs/schema-ports.py` avec contrôles automatiques des schémas (liens reliés, textes
+  dans leurs boîtes, sans chevauchement, TCP et UDP distincts, adresses de documentation).
+- **À propos** dans la page d'administration de l'appliance (aussi sans connexion) et dans la vue globale kstore du
+  vSphere Client : nom et version du plugin, auteurs, licence AGPL-3.0-or-later, adresse du code source, avertissement
+  sur l'IA.
+- Manuel d'installation : domaine de téléchargement des versions GitHub corrigé
+  (`release-assets.githubusercontent.com`) et flux ESXi → kstore, DNS et NTP ajoutés au tableau des prérequis.
+
 ## 1.1.1 — 2026-12-25
 
 - Première version publiée (GitHub `gregoryrochevirt/kstore-vcenter` : OVA, fichier de mise à jour `.kvcp`,

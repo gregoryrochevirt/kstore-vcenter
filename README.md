@@ -9,13 +9,13 @@ The plugin ships as a **virtual appliance (OVA)**. The appliance serves the vSph
 (vSphere Client SDK 8.0) and registers itself in vCenter.
 
 French version: [README.fr.md](README.fr.md). Detailed manuals (French): [installation](docs/installation.md),
-[usage](docs/utilisation.md).
+[usage](docs/utilisation.md). Ports and network flows: [docs/ports.html](docs/ports.html) (English / French).
 
 ## Features
 
 | Where, in the vSphere Client | What |
 |---|---|
-| Menu ☰ > **kstore** (global view) | kstore systems (added by address + API token, certificate fingerprint pinned), state, capacity, alerts; datastore ↔ kstore volume mapping; running and finished operations; capacity history (chart, adjustable interval and retention) |
+| Menu ☰ > **kstore** (global view) | kstore systems (added by address + API token, certificate fingerprint pinned), state, capacity, alerts; datastore ↔ kstore volume mapping; running and finished operations; capacity history (chart, adjustable interval and retention); about the plugin |
 | Cluster / host > **Summary** | kstore card: kstore datastores of the object, capacity, alerts |
 | Cluster / host > **Monitor > kstore** | kstore datastores, systems, hosts and their compliance |
 | Cluster / host > **Configure > kstore host best practices** | Check of the recommended NFS / iSCSI settings; network and paths: iSCSI port binding, end-to-end MTU (with non-fragmenting vmkping), dedicated network, Round Robin / IOPS=1 and SATP rule for kstore LUNs |
@@ -86,6 +86,20 @@ for an HA cluster) and add the system in the plugin. Systems deployed by the plu
 Update: administration page, **Update** tab (latest published version, or a `.kvcp` file with its `SHA256SUMS`
 line for networks without Internet access).
 
+## Ports and network flows
+
+Deployment diagrams (single kstore, two-node HA cluster with witness, deployment of a kstore as a VM or on a physical
+server through its BMC), flow table (port, TCP / UDP, direction, encryption, default and where to change it), the
+appliance firewall and ready-to-use firewall rules: [docs/ports.html](docs/ports.html) (standalone page, light / dark
+theme, English / French; French Markdown: [docs/ports.md](docs/ports.md)). The same page is shown in the appliance
+administration page, **Ports** tab (also available without signing in).
+
+Summary: vSphere Client → vCenter 443/TCP; vCenter → appliance 443/TCP (manifest, plugin views and API);
+appliance → vCenter 443/TCP; appliance → kstore 443/TCP; ESXi → kstore NFS 3 (111, 2049, 20048 TCP/UDP) and iSCSI
+3260/TCP; optional: appliance → ESXi 443/TCP (VM deployment), appliance ↔ BMC 443/TCP both ways (physical servers),
+appliance → GitHub 443/TCP, DNS 53, NTP 123/UDP. The appliance only accepts 443/TCP inbound (plus ping and DHCP
+replies); it has no SSH server.
+
 ## Security
 
 - Authentication through the session of the vSphere Client user (*clone ticket*): every action runs in vCenter
@@ -95,7 +109,8 @@ line for networks without Internet access).
 - TLS to kstore, vCenter and the BMCs is verified against a SHA-256 fingerprint pinned when the object is added;
   BMC credentials are encrypted like the tokens. The ISO of a physical server is served at an address carrying a
   random token (256 bits) that is revoked at the end of the operation.
-- Appliance: unprivileged web service (`kvcp` account), firewall limited to port 443, root account locked.
+- Appliance: unprivileged web service (`kvcp` account), firewall limited to port 443 (TCP), no SSH server, root
+  account locked.
 
 ## Build
 
@@ -106,6 +121,17 @@ appliance/build-ova.sh <version>     # → dist/kstore-vcenter-<version>.ova, .k
 No root needed (mmdebstrap in *unshare* mode). Required packages: `mmdebstrap uidmap e2fsprogs fdisk mtools
 grub-efi-amd64-bin qemu-utils`, Node.js 20. Tests: `python3 -m pytest tests`.
 
+## Authors
+
+Gregory Roche and Claude Code. **About** page in the appliance administration page and in the kstore global view of
+the vSphere Client.
+
+> Artificial intelligence is amazing — don't trust it.
+>
+> kstore-vcenter was written with the help of an AI: for all its talents, it sometimes gets things wrong, exactly like
+> humans do. Check your backups 😊
+
 ## License
 
-AGPL-3.0-or-later — see [LICENSE](LICENSE). Changes: [CHANGELOG.md](CHANGELOG.md) (French).
+AGPL-3.0-or-later — see [LICENSE](LICENSE). Source code: https://github.com/gregoryrochevirt/kstore-vcenter.
+Changes: [CHANGELOG.md](CHANGELOG.md) (French).

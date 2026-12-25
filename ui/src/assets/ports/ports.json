@@ -1,0 +1,1440 @@
+{
+ "genere_par": "tools/docs/schema-ports.py",
+ "schemas": [
+  {
+   "fichier": "schema-1",
+   "titre": {
+    "fr": "Plugin et un système kstore",
+    "en": "Plugin and one kstore system"
+   }
+  },
+  {
+   "fichier": "schema-2",
+   "titre": {
+    "fr": "Plugin et un cluster HA kstore à deux nœuds avec témoin",
+    "en": "Plugin and a two-node kstore HA cluster with witness"
+   }
+  },
+  {
+   "fichier": "schema-3",
+   "titre": {
+    "fr": "Déploiement d'un kstore par le plugin : VM (OVA) et serveur physique (BMC)",
+    "en": "kstore deployment by the plugin: VM (OVA) and physical server (BMC)"
+   }
+  }
+ ],
+ "colonnes": [
+  {
+   "cle": "source",
+   "titre": {
+    "fr": "Source",
+    "en": "Source"
+   }
+  },
+  {
+   "cle": "destination",
+   "titre": {
+    "fr": "Destination",
+    "en": "Destination"
+   }
+  },
+  {
+   "cle": "ports",
+   "titre": {
+    "fr": "Port",
+    "en": "Port"
+   }
+  },
+  {
+   "cle": "proto",
+   "titre": {
+    "fr": "Protocole",
+    "en": "Protocol"
+   }
+  },
+  {
+   "cle": "sens",
+   "titre": {
+    "fr": "Sens (appliance)",
+    "en": "Direction (appliance)"
+   }
+  },
+  {
+   "cle": "service",
+   "titre": {
+    "fr": "Service",
+    "en": "Service"
+   }
+  },
+  {
+   "cle": "condition",
+   "titre": {
+    "fr": "Obligatoire / optionnel",
+    "en": "Required / optional"
+   }
+  },
+  {
+   "cle": "chiffrement",
+   "titre": {
+    "fr": "Chiffrement",
+    "en": "Encryption"
+   }
+  },
+  {
+   "cle": "defaut",
+   "titre": {
+    "fr": "Défaut, où le changer",
+    "en": "Default, where to change it"
+   }
+  },
+  {
+   "cle": "code",
+   "titre": {
+    "fr": "Relevé dans",
+    "en": "Found in"
+   }
+  }
+ ],
+ "flux": [
+  {
+   "id": "admin",
+   "source": {
+    "fr": "Navigateur de l'administrateur",
+    "en": "Administrator's browser"
+   },
+   "destination": {
+    "fr": "Appliance",
+    "en": "Appliance"
+   },
+   "ports": "443",
+   "proto": "TCP",
+   "sens": {
+    "fr": "entrant",
+    "en": "inbound"
+   },
+   "service": {
+    "fr": "Page d'administration de l'appliance (https://<appliance>/, API /admin/api) : enregistrement dans vCenter, mise à jour par fichier .kvcp, journal d'audit, pages Ports et À propos",
+    "en": "Appliance administration page (https://<appliance>/, /admin/api API): vCenter registration, update from a .kvcp file, audit log, Ports and About pages"
+   },
+   "condition": {
+    "fr": "obligatoire",
+    "en": "required"
+   },
+   "chiffrement": {
+    "fr": "TLS, certificat de l'appliance",
+    "en": "TLS, appliance certificate"
+   },
+   "defaut": {
+    "fr": "443, fixe (service kstore-vcenter, pare-feu de l'appliance)",
+    "en": "443, fixed (kstore-vcenter service, appliance firewall)"
+   },
+   "code": "appliance/systemd/kstore-vcenter.service, appliance/nftables.conf, server/kvcp/admin.py"
+  },
+  {
+   "id": "client-vc",
+   "source": {
+    "fr": "Navigateur (vSphere Client)",
+    "en": "Browser (vSphere Client)"
+   },
+   "destination": {
+    "fr": "vCenter Server",
+    "en": "vCenter Server"
+   },
+   "ports": "443",
+   "proto": "TCP",
+   "sens": {
+    "fr": "hors appliance",
+    "en": "not via appliance"
+   },
+   "service": {
+    "fr": "Vues, actions et API du plugin, dépôt d'OVA / ISO : servis par le proxy du vSphere Client (le navigateur ne joint pas l'appliance)",
+    "en": "Plugin views, actions and API, OVA / ISO upload: served through the vSphere Client proxy (the browser does not reach the appliance)"
+   },
+   "condition": {
+    "fr": "obligatoire",
+    "en": "required"
+   },
+   "chiffrement": {
+    "fr": "TLS, certificat de vCenter",
+    "en": "TLS, vCenter certificate"
+   },
+   "defaut": {
+    "fr": "443 (vCenter)",
+    "en": "443 (vCenter)"
+   },
+   "code": "ui/src/app/services/api.service.ts, server/kvcp/manifest.py"
+  },
+  {
+   "id": "vc-appli",
+   "source": {
+    "fr": "vCenter Server",
+    "en": "vCenter Server"
+   },
+   "destination": {
+    "fr": "Appliance",
+    "en": "Appliance"
+   },
+   "ports": "443",
+   "proto": "TCP",
+   "sens": {
+    "fr": "entrant",
+    "en": "inbound"
+   },
+   "service": {
+    "fr": "Manifeste du plugin (/kvcp/plugin.json), puis vues et API du plugin relayées pour le vSphere Client",
+    "en": "Plugin manifest (/kvcp/plugin.json), then plugin views and API relayed for the vSphere Client"
+   },
+   "condition": {
+    "fr": "obligatoire",
+    "en": "required"
+   },
+   "chiffrement": {
+    "fr": "TLS, empreinte de l'appliance enregistrée dans l'extension",
+    "en": "TLS, appliance fingerprint registered in the extension"
+   },
+   "defaut": {
+    "fr": "443 : port publié (reglages.json, posé au premier démarrage) ; écoute fixe sur 443",
+    "en": "443: published port (reglages.json, set at first boot); always listens on 443"
+   },
+   "code": "server/kvcp/vcregister.py, server/kvcp/premier.py, appliance/systemd/kstore-vcenter.service"
+  },
+  {
+   "id": "appli-vc",
+   "source": {
+    "fr": "Appliance",
+    "en": "Appliance"
+   },
+   "destination": {
+    "fr": "vCenter Server",
+    "en": "vCenter Server"
+   },
+   "ports": "443",
+   "proto": "TCP",
+   "sens": {
+    "fr": "sortant",
+    "en": "outbound"
+   },
+   "service": {
+    "fr": "SDK vSphere (/sdk) avec la session clonée de l'utilisateur (/api/ui/vcenter/session/clone-ticket), commandes esxcli des hôtes relayées par vCenter, import d'OVA, enregistrement de l'extension, lecture du certificat",
+    "en": "vSphere SDK (/sdk) with the user's cloned session (/api/ui/vcenter/session/clone-ticket), host esxcli commands relayed by vCenter, OVA import, extension registration, certificate read"
+   },
+   "condition": {
+    "fr": "obligatoire",
+    "en": "required"
+   },
+   "chiffrement": {
+    "fr": "TLS, certificat épinglé (SHA-256)",
+    "en": "TLS, pinned certificate (SHA-256)"
+   },
+   "defaut": {
+    "fr": "443, fixe",
+    "en": "443, fixed"
+   },
+   "code": "server/kvcp/vcsession.py, server/kvcp/esxcli.py, server/kvcp/vcregister.py, server/kvcp/admin.py"
+  },
+  {
+   "id": "appli-kstore",
+   "source": {
+    "fr": "Appliance",
+    "en": "Appliance"
+   },
+   "destination": {
+    "fr": "kstore (adresse de management de chaque nœud)",
+    "en": "kstore (management address of each node)"
+   },
+   "ports": "443",
+   "proto": "TCP",
+   "sens": {
+    "fr": "sortant",
+    "en": "outbound"
+   },
+   "service": {
+    "fr": "API de kstore (/api/v1/vsphere, jeton de rôle vsphere) : volumes, exports, LUN, snapshots, capacité ; configuration d'un kstore déployé par le plugin",
+    "en": "kstore API (/api/v1/vsphere, token with the vsphere role): volumes, exports, LUNs, snapshots, capacity; configuration of a kstore deployed by the plugin"
+   },
+   "condition": {
+    "fr": "obligatoire",
+    "en": "required"
+   },
+   "chiffrement": {
+    "fr": "TLS, certificat épinglé (SHA-256)",
+    "en": "TLS, pinned certificate (SHA-256)"
+   },
+   "defaut": {
+    "fr": "443 (port de l'interface web de kstore)",
+    "en": "443 (kstore web interface port)"
+   },
+   "code": "server/kvcp/kstore.py, server/kvcp/systemes.py, server/kvcp/deploy.py, server/kvcp/physique.py"
+  },
+  {
+   "id": "esxi-nfs-tcp",
+   "source": {
+    "fr": "Hôtes ESXi (VMkernel de stockage)",
+    "en": "ESXi hosts (storage VMkernel)"
+   },
+   "destination": {
+    "fr": "kstore (adresse de stockage ou du cluster)",
+    "en": "kstore (storage or cluster address)"
+   },
+   "ports": "111, 2049, 20048",
+   "proto": "TCP",
+   "sens": {
+    "fr": "hors appliance",
+    "en": "not via appliance"
+   },
+   "service": {
+    "fr": "Datastores NFS 3 : rpcbind (111), nfsd (2049), mountd (20048)",
+    "en": "NFS 3 datastores: rpcbind (111), nfsd (2049), mountd (20048)"
+   },
+   "condition": {
+    "fr": "datastores NFS",
+    "en": "NFS datastores"
+   },
+   "chiffrement": {
+    "fr": "non chiffré",
+    "en": "not encrypted"
+   },
+   "defaut": {
+    "fr": "fixés par kstore",
+    "en": "set by kstore"
+   },
+   "code": "server/kvcp/provision.py ; kstore : kstore/agent/network.py"
+  },
+  {
+   "id": "esxi-nfs-udp",
+   "source": {
+    "fr": "Hôtes ESXi (VMkernel de stockage)",
+    "en": "ESXi hosts (storage VMkernel)"
+   },
+   "destination": {
+    "fr": "kstore (adresse de stockage ou du cluster)",
+    "en": "kstore (storage or cluster address)"
+   },
+   "ports": "111, 2049, 20048",
+   "proto": "UDP",
+   "sens": {
+    "fr": "hors appliance",
+    "en": "not via appliance"
+   },
+   "service": {
+    "fr": "NFS 3 : mêmes services en UDP, ouverts par le pare-feu de kstore",
+    "en": "NFS 3: the same services over UDP, opened by the kstore firewall"
+   },
+   "condition": {
+    "fr": "datastores NFS",
+    "en": "NFS datastores"
+   },
+   "chiffrement": {
+    "fr": "non chiffré",
+    "en": "not encrypted"
+   },
+   "defaut": {
+    "fr": "fixés par kstore",
+    "en": "set by kstore"
+   },
+   "code": "kstore : kstore/agent/network.py"
+  },
+  {
+   "id": "esxi-iscsi",
+   "source": {
+    "fr": "Hôtes ESXi (adaptateur iSCSI logiciel)",
+    "en": "ESXi hosts (software iSCSI adapter)"
+   },
+   "destination": {
+    "fr": "kstore (adresse de stockage ou du cluster)",
+    "en": "kstore (storage or cluster address)"
+   },
+   "ports": "3260",
+   "proto": "TCP",
+   "sens": {
+    "fr": "hors appliance",
+    "en": "not via appliance"
+   },
+   "service": {
+    "fr": "Datastores VMFS sur iSCSI (portail donné par kstore)",
+    "en": "VMFS datastores on iSCSI (portal given by kstore)"
+   },
+   "condition": {
+    "fr": "datastores VMFS",
+    "en": "VMFS datastores"
+   },
+   "chiffrement": {
+    "fr": "non chiffré",
+    "en": "not encrypted"
+   },
+   "defaut": {
+    "fr": "3260, portail publié par kstore",
+    "en": "3260, portal published by kstore"
+   },
+   "code": "server/kvcp/provision.py ; kstore : kstore/agent/network.py"
+  },
+  {
+   "id": "esxi-nvme",
+   "source": {
+    "fr": "Hôtes ESXi",
+    "en": "ESXi hosts"
+   },
+   "destination": {
+    "fr": "kstore",
+    "en": "kstore"
+   },
+   "ports": "4420",
+   "proto": "TCP",
+   "sens": {
+    "fr": "hors appliance",
+    "en": "not via appliance"
+   },
+   "service": {
+    "fr": "NVMe/TCP de kstore : le plugin ne crée pas de datastore NVMe/TCP, port inutile pour le plugin",
+    "en": "kstore NVMe/TCP: the plugin does not create NVMe/TCP datastores, port not needed by the plugin"
+   },
+   "condition": {
+    "fr": "non utilisé par le plugin",
+    "en": "not used by the plugin"
+   },
+   "chiffrement": {
+    "fr": "non chiffré",
+    "en": "not encrypted"
+   },
+   "defaut": {
+    "fr": "fixé par kstore",
+    "en": "set by kstore"
+   },
+   "code": "server/kvcp/provision.py ; kstore : kstore/agent/network.py"
+  },
+  {
+   "id": "appli-esxi",
+   "source": {
+    "fr": "Appliance",
+    "en": "Appliance"
+   },
+   "destination": {
+    "fr": "Hôte ESXi cible",
+    "en": "Target ESXi host"
+   },
+   "ports": "443",
+   "proto": "TCP",
+   "sens": {
+    "fr": "sortant",
+    "en": "outbound"
+   },
+   "service": {
+    "fr": "Envoi des disques de l'OVA kstore au déploiement d'une VM (URL du bail HttpNfcLease donnée par vCenter)",
+    "en": "Upload of the kstore OVA disks when deploying a VM (HttpNfcLease URL given by vCenter)"
+   },
+   "condition": {
+    "fr": "déploiement en VM",
+    "en": "VM deployment"
+   },
+   "chiffrement": {
+    "fr": "TLS, empreinte de l'hôte donnée par vCenter",
+    "en": "TLS, host fingerprint given by vCenter"
+   },
+   "defaut": {
+    "fr": "port de l'URL du bail (443)",
+    "en": "port of the lease URL (443)"
+   },
+   "code": "server/kvcp/ova.py"
+  },
+  {
+   "id": "appli-bmc",
+   "source": {
+    "fr": "Appliance",
+    "en": "Appliance"
+   },
+   "destination": {
+    "fr": "BMC (iDRAC / iLO)",
+    "en": "BMC (iDRAC / iLO)"
+   },
+   "ports": "443",
+   "proto": "TCP",
+   "sens": {
+    "fr": "sortant",
+    "en": "outbound"
+   },
+   "service": {
+    "fr": "Redfish : inventaire, contrôle préalable, média virtuel (InsertMedia / EjectMedia), démarrage unique sur le CD, alimentation",
+    "en": "Redfish: inventory, pre-check, virtual media (InsertMedia / EjectMedia), one-time boot from the CD, power"
+   },
+   "condition": {
+    "fr": "serveurs physiques",
+    "en": "physical servers"
+   },
+   "chiffrement": {
+    "fr": "TLS, certificat épinglé (SHA-256)",
+    "en": "TLS, pinned certificate (SHA-256)"
+   },
+   "defaut": {
+    "fr": "443 ; champ « Port HTTPS » de la BMC dans l'assistant",
+    "en": "443; BMC \"HTTPS port\" field in the wizard"
+   },
+   "code": "server/kvcp/bmc.py, server/kvcp/physique.py"
+  },
+  {
+   "id": "bmc-appli",
+   "source": {
+    "fr": "BMC (iDRAC / iLO)",
+    "en": "BMC (iDRAC / iLO)"
+   },
+   "destination": {
+    "fr": "Appliance",
+    "en": "Appliance"
+   },
+   "ports": "443",
+   "proto": "TCP",
+   "sens": {
+    "fr": "entrant",
+    "en": "inbound"
+   },
+   "service": {
+    "fr": "Lecture de l'ISO kstore montée en média virtuel (/kvcp/media/<jeton>.iso, jeton de 256 bits révoqué à la fin de l'opération)",
+    "en": "Read of the kstore ISO mounted as virtual media (/kvcp/media/<token>.iso, 256-bit token revoked at the end of the operation)"
+   },
+   "condition": {
+    "fr": "serveurs physiques",
+    "en": "physical servers"
+   },
+   "chiffrement": {
+    "fr": "TLS, certificat de l'appliance",
+    "en": "TLS, appliance certificate"
+   },
+   "defaut": {
+    "fr": "443 : port publié (reglages.json) ; adresse de l'appliance vue par la BMC dans l'assistant",
+    "en": "443: published port (reglages.json); appliance address as seen by the BMC in the wizard"
+   },
+   "code": "server/kvcp/physique.py, server/kvcp/app.py"
+  },
+  {
+   "id": "appli-github",
+   "source": {
+    "fr": "Appliance",
+    "en": "Appliance"
+   },
+   "destination": {
+    "fr": "GitHub : api.github.com, github.com, release-assets.githubusercontent.com",
+    "en": "GitHub: api.github.com, github.com, release-assets.githubusercontent.com"
+   },
+   "ports": "443",
+   "proto": "TCP",
+   "sens": {
+    "fr": "sortant",
+    "en": "outbound"
+   },
+   "service": {
+    "fr": "Dernière version du plugin (.kvcp) et de kstore (OVA, ISO), SHA256SUMS ; les téléchargements de github.com sont redirigés vers release-assets.githubusercontent.com",
+    "en": "Latest plugin (.kvcp) and kstore (OVA, ISO) versions, SHA256SUMS; github.com downloads are redirected to release-assets.githubusercontent.com"
+   },
+   "condition": {
+    "fr": "facultatif (sinon fichier déposé)",
+    "en": "optional (otherwise an uploaded file)"
+   },
+   "chiffrement": {
+    "fr": "TLS, autorités de certification du système",
+    "en": "TLS, system certificate authorities"
+   },
+   "defaut": {
+    "fr": "443",
+    "en": "443"
+   },
+   "code": "server/kvcp/maj.py, server/kvcp/ova.py, server/kvcp/config.py"
+  },
+  {
+   "id": "appli-url",
+   "source": {
+    "fr": "Appliance",
+    "en": "Appliance"
+   },
+   "destination": {
+    "fr": "Serveur HTTPS indiqué dans l'assistant",
+    "en": "HTTPS server given in the wizard"
+   },
+   "ports": "443",
+   "proto": "TCP",
+   "sens": {
+    "fr": "sortant",
+    "en": "outbound"
+   },
+   "service": {
+    "fr": "Téléchargement d'une OVA kstore par URL https://",
+    "en": "Download of a kstore OVA from an https:// URL"
+   },
+   "condition": {
+    "fr": "facultatif",
+    "en": "optional"
+   },
+   "chiffrement": {
+    "fr": "TLS, autorités de certification du système",
+    "en": "TLS, system certificate authorities"
+   },
+   "defaut": {
+    "fr": "443 ou port écrit dans l'URL",
+    "en": "443 or the port written in the URL"
+   },
+   "code": "server/kvcp/ova.py, server/kvcp/deploy.py"
+  },
+  {
+   "id": "dns-udp",
+   "source": {
+    "fr": "Appliance",
+    "en": "Appliance"
+   },
+   "destination": {
+    "fr": "Serveurs DNS",
+    "en": "DNS servers"
+   },
+   "ports": "53",
+   "proto": "UDP",
+   "sens": {
+    "fr": "sortant",
+    "en": "outbound"
+   },
+   "service": {
+    "fr": "Résolution de noms (systemd-resolved)",
+    "en": "Name resolution (systemd-resolved)"
+   },
+   "condition": {
+    "fr": "si des noms sont utilisés (vCenter, GitHub, kstore)",
+    "en": "if names are used (vCenter, GitHub, kstore)"
+   },
+   "chiffrement": {
+    "fr": "non chiffré",
+    "en": "not encrypted"
+   },
+   "defaut": {
+    "fr": "serveurs : propriété OVF kvcp.dns ou DHCP",
+    "en": "servers: OVF property kvcp.dns or DHCP"
+   },
+   "code": "server/kvcp/premier.py, appliance/configurer-systeme.sh"
+  },
+  {
+   "id": "dns-tcp",
+   "source": {
+    "fr": "Appliance",
+    "en": "Appliance"
+   },
+   "destination": {
+    "fr": "Serveurs DNS",
+    "en": "DNS servers"
+   },
+   "ports": "53",
+   "proto": "TCP",
+   "sens": {
+    "fr": "sortant",
+    "en": "outbound"
+   },
+   "service": {
+    "fr": "Résolution de noms, réponses longues (systemd-resolved)",
+    "en": "Name resolution, long answers (systemd-resolved)"
+   },
+   "condition": {
+    "fr": "si des noms sont utilisés",
+    "en": "if names are used"
+   },
+   "chiffrement": {
+    "fr": "non chiffré",
+    "en": "not encrypted"
+   },
+   "defaut": {
+    "fr": "serveurs : propriété OVF kvcp.dns ou DHCP",
+    "en": "servers: OVF property kvcp.dns or DHCP"
+   },
+   "code": "server/kvcp/premier.py, appliance/configurer-systeme.sh"
+  },
+  {
+   "id": "ntp",
+   "source": {
+    "fr": "Appliance",
+    "en": "Appliance"
+   },
+   "destination": {
+    "fr": "Serveurs NTP",
+    "en": "NTP servers"
+   },
+   "ports": "123",
+   "proto": "UDP",
+   "sens": {
+    "fr": "sortant",
+    "en": "outbound"
+   },
+   "service": {
+    "fr": "Heure du système (systemd-timesyncd) : snapshots planifiés, validité des certificats",
+    "en": "System time (systemd-timesyncd): scheduled snapshots, certificate validity"
+   },
+   "condition": {
+    "fr": "recommandé",
+    "en": "recommended"
+   },
+   "chiffrement": {
+    "fr": "non chiffré",
+    "en": "not encrypted"
+   },
+   "defaut": {
+    "fr": "serveurs : propriété OVF kvcp.ntp ou DHCP",
+    "en": "servers: OVF property kvcp.ntp or DHCP"
+   },
+   "code": "server/kvcp/premier.py, appliance/build-ova.sh"
+  },
+  {
+   "id": "dhcp",
+   "source": {
+    "fr": "Serveur DHCP",
+    "en": "DHCP server"
+   },
+   "destination": {
+    "fr": "Appliance",
+    "en": "Appliance"
+   },
+   "ports": "67 → 68",
+   "proto": "UDP",
+   "sens": {
+    "fr": "entrant",
+    "en": "inbound"
+   },
+   "service": {
+    "fr": "Adresse de l'appliance par DHCP (réponse du serveur acceptée par le pare-feu)",
+    "en": "Appliance address over DHCP (server reply accepted by the firewall)"
+   },
+   "condition": {
+    "fr": "propriété OVF kvcp.ip vide",
+    "en": "OVF property kvcp.ip left empty"
+   },
+   "chiffrement": {
+    "fr": "non chiffré",
+    "en": "not encrypted"
+   },
+   "defaut": {
+    "fr": "—",
+    "en": "—"
+   },
+   "code": "appliance/nftables.conf, server/kvcp/premier.py"
+  }
+ ],
+ "colonnes_ha": [
+  {
+   "cle": "source",
+   "titre": {
+    "fr": "Source",
+    "en": "Source"
+   }
+  },
+  {
+   "cle": "destination",
+   "titre": {
+    "fr": "Destination",
+    "en": "Destination"
+   }
+  },
+  {
+   "cle": "ports",
+   "titre": {
+    "fr": "Port",
+    "en": "Port"
+   }
+  },
+  {
+   "cle": "proto",
+   "titre": {
+    "fr": "Protocole",
+    "en": "Protocol"
+   }
+  },
+  {
+   "cle": "service",
+   "titre": {
+    "fr": "Service",
+    "en": "Service"
+   }
+  },
+  {
+   "cle": "defaut",
+   "titre": {
+    "fr": "Réglage",
+    "en": "Setting"
+   }
+  },
+  {
+   "cle": "code",
+   "titre": {
+    "fr": "Relevé dans",
+    "en": "Found in"
+   }
+  }
+ ],
+ "flux_ha": [
+  {
+   "id": "ha-drbd",
+   "source": {
+    "fr": "Nœud kstore",
+    "en": "kstore node"
+   },
+   "destination": {
+    "fr": "Nœud pair",
+    "en": "Peer node"
+   },
+   "ports": "7789",
+   "proto": "TCP",
+   "service": {
+    "fr": "Réplication des données (DRBD), réseau de réplication",
+    "en": "Data replication (DRBD), replication network"
+   },
+   "defaut": {
+    "fr": "port_drbd de la configuration HA de kstore",
+    "en": "port_drbd of the kstore HA configuration"
+   },
+   "code": "kstore : kstore/configfile.py, kstore/agent/ha.py"
+  },
+  {
+   "id": "ha-pouls",
+   "source": {
+    "fr": "Nœud kstore",
+    "en": "kstore node"
+   },
+   "destination": {
+    "fr": "Nœud pair",
+    "en": "Peer node"
+   },
+   "ports": "7795",
+   "proto": "UDP",
+   "service": {
+    "fr": "Surveillance mutuelle (démon kstore-ha), réplication et management",
+    "en": "Mutual monitoring (kstore-ha daemon), replication and management"
+   },
+   "defaut": {
+    "fr": "port_ha de la configuration HA de kstore",
+    "en": "port_ha of the kstore HA configuration"
+   },
+   "code": "kstore : kstore/configfile.py, kstore/had.py"
+  },
+  {
+   "id": "ha-temoin",
+   "source": {
+    "fr": "Nœud kstore",
+    "en": "kstore node"
+   },
+   "destination": {
+    "fr": "Témoin",
+    "en": "Witness"
+   },
+   "ports": "7796",
+   "proto": "UDP",
+   "service": {
+    "fr": "Témoin du mode actif / actif de kstore (réseau de management)",
+    "en": "Witness of the kstore active / active mode (management network)"
+   },
+   "defaut": {
+    "fr": "port_temoin de la configuration HA de kstore",
+    "en": "port_temoin of the kstore HA configuration"
+   },
+   "code": "kstore : kstore/had.py, kstore/agent/ha.py"
+  }
+ ],
+ "pare_feu_appliance": [
+  {
+   "fr": "Entrée : politique « drop » (tout ce qui n'est pas listé est rejeté sans réponse)",
+   "en": "Input: \"drop\" policy (anything not listed is silently dropped)"
+  },
+  {
+   "fr": "Connexions établies et associées acceptées ; paquets invalides rejetés ; boucle locale acceptée",
+   "en": "Established and related connections accepted; invalid packets dropped; loopback accepted"
+  },
+  {
+   "fr": "TCP 443 accepté (plugin, page d'administration, ISO des serveurs physiques)",
+   "en": "TCP 443 accepted (plugin, administration page, ISO for physical servers)"
+  },
+  {
+   "fr": "ICMP echo-request, destination-unreachable, time-exceeded et ICMPv6 acceptés",
+   "en": "ICMP echo-request, destination-unreachable, time-exceeded and ICMPv6 accepted"
+  },
+  {
+   "fr": "UDP du port 67 vers le port 68 accepté (réponses DHCP)",
+   "en": "UDP from port 67 to port 68 accepted (DHCP replies)"
+  },
+  {
+   "fr": "Transfert : politique « drop » ; sortie : aucune restriction",
+   "en": "Forward: \"drop\" policy; output: no restriction"
+  },
+  {
+   "fr": "Aucun serveur SSH : le paquet n'est pas installé, le port 22 est fermé (administration par la page web et la console de la VM)",
+   "en": "No SSH server: the package is not installed, port 22 is closed (administration through the web page and the VM console)"
+  }
+ ],
+ "colonnes_pare_feu": [
+  {
+   "cle": "de",
+   "titre": {
+    "fr": "Source",
+    "en": "Source"
+   }
+  },
+  {
+   "cle": "vers",
+   "titre": {
+    "fr": "Destination",
+    "en": "Destination"
+   }
+  },
+  {
+   "cle": "proto",
+   "titre": {
+    "fr": "Protocole",
+    "en": "Protocol"
+   }
+  },
+  {
+   "cle": "ports",
+   "titre": {
+    "fr": "Ports",
+    "en": "Ports"
+   }
+  },
+  {
+   "cle": "objet",
+   "titre": {
+    "fr": "Objet",
+    "en": "Purpose"
+   }
+  }
+ ],
+ "pare_feu": [
+  {
+   "de": {
+    "fr": "postes du vSphere Client",
+    "en": "vSphere Client workstations"
+   },
+   "vers": {
+    "fr": "vCenter Server",
+    "en": "vCenter Server"
+   },
+   "proto": "TCP",
+   "ports": "443",
+   "objet": {
+    "fr": "vSphere Client et plugin",
+    "en": "vSphere Client and plugin"
+   },
+   "de_ex": "198.51.100.0/24",
+   "vers_ex": "192.0.2.10"
+  },
+  {
+   "de": {
+    "fr": "vCenter Server",
+    "en": "vCenter Server"
+   },
+   "vers": {
+    "fr": "appliance du plugin",
+    "en": "plugin appliance"
+   },
+   "proto": "TCP",
+   "ports": "443",
+   "objet": {
+    "fr": "manifeste, vues et API du plugin",
+    "en": "plugin manifest, views and API"
+   },
+   "de_ex": "192.0.2.10",
+   "vers_ex": "192.0.2.40"
+  },
+  {
+   "de": {
+    "fr": "appliance du plugin",
+    "en": "plugin appliance"
+   },
+   "vers": {
+    "fr": "vCenter Server",
+    "en": "vCenter Server"
+   },
+   "proto": "TCP",
+   "ports": "443",
+   "objet": {
+    "fr": "SDK vSphere, sessions, esxcli, enregistrement",
+    "en": "vSphere SDK, sessions, esxcli, registration"
+   },
+   "de_ex": "192.0.2.40",
+   "vers_ex": "192.0.2.10"
+  },
+  {
+   "de": {
+    "fr": "poste d'administration",
+    "en": "administration workstation"
+   },
+   "vers": {
+    "fr": "appliance du plugin",
+    "en": "plugin appliance"
+   },
+   "proto": "TCP",
+   "ports": "443",
+   "objet": {
+    "fr": "page d'administration",
+    "en": "administration page"
+   },
+   "de_ex": "198.51.100.10",
+   "vers_ex": "192.0.2.40"
+  },
+  {
+   "de": {
+    "fr": "appliance du plugin",
+    "en": "plugin appliance"
+   },
+   "vers": {
+    "fr": "kstore, adresses de management",
+    "en": "kstore, management addresses"
+   },
+   "proto": "TCP",
+   "ports": "443",
+   "objet": {
+    "fr": "API de kstore (chaque nœud d'un cluster)",
+    "en": "kstore API (each node of a cluster)"
+   },
+   "de_ex": "192.0.2.40",
+   "vers_ex": "192.0.2.21, 192.0.2.22"
+  },
+  {
+   "de": {
+    "fr": "ESXi, VMkernel de stockage",
+    "en": "ESXi, storage VMkernel"
+   },
+   "vers": {
+    "fr": "kstore, adresse de stockage ou du cluster",
+    "en": "kstore, storage or cluster address"
+   },
+   "proto": "TCP",
+   "ports": "111, 2049, 20048",
+   "objet": {
+    "fr": "datastores NFS 3",
+    "en": "NFS 3 datastores"
+   },
+   "de_ex": "203.0.113.31, 203.0.113.32",
+   "vers_ex": "203.0.113.20"
+  },
+  {
+   "de": {
+    "fr": "ESXi, VMkernel de stockage",
+    "en": "ESXi, storage VMkernel"
+   },
+   "vers": {
+    "fr": "kstore, adresse de stockage ou du cluster",
+    "en": "kstore, storage or cluster address"
+   },
+   "proto": "UDP",
+   "ports": "111, 2049, 20048",
+   "objet": {
+    "fr": "datastores NFS 3",
+    "en": "NFS 3 datastores"
+   },
+   "de_ex": "203.0.113.31, 203.0.113.32",
+   "vers_ex": "203.0.113.20"
+  },
+  {
+   "de": {
+    "fr": "ESXi, VMkernel de stockage",
+    "en": "ESXi, storage VMkernel"
+   },
+   "vers": {
+    "fr": "kstore, adresse de stockage ou du cluster",
+    "en": "kstore, storage or cluster address"
+   },
+   "proto": "TCP",
+   "ports": "3260",
+   "objet": {
+    "fr": "datastores VMFS sur iSCSI",
+    "en": "VMFS datastores on iSCSI"
+   },
+   "de_ex": "203.0.113.31, 203.0.113.32",
+   "vers_ex": "203.0.113.20"
+  },
+  {
+   "de": {
+    "fr": "ESXi, VMkernel de stockage",
+    "en": "ESXi, storage VMkernel"
+   },
+   "vers": {
+    "fr": "kstore, adresse de stockage ou du cluster",
+    "en": "kstore, storage or cluster address"
+   },
+   "proto": "ICMP",
+   "ports": "echo",
+   "objet": {
+    "fr": "contrôle du MTU (vmkping -d)",
+    "en": "MTU check (vmkping -d)"
+   },
+   "de_ex": "203.0.113.31, 203.0.113.32",
+   "vers_ex": "203.0.113.20"
+  },
+  {
+   "de": {
+    "fr": "appliance du plugin",
+    "en": "plugin appliance"
+   },
+   "vers": {
+    "fr": "ESXi, adresse de management",
+    "en": "ESXi, management address"
+   },
+   "proto": "TCP",
+   "ports": "443",
+   "objet": {
+    "fr": "déploiement en VM : disques de l'OVA",
+    "en": "VM deployment: OVA disks"
+   },
+   "de_ex": "192.0.2.40",
+   "vers_ex": "192.0.2.31, 192.0.2.32"
+  },
+  {
+   "de": {
+    "fr": "appliance du plugin",
+    "en": "plugin appliance"
+   },
+   "vers": {
+    "fr": "BMC des serveurs physiques",
+    "en": "physical server BMCs"
+   },
+   "proto": "TCP",
+   "ports": "443",
+   "objet": {
+    "fr": "serveurs physiques : Redfish",
+    "en": "physical servers: Redfish"
+   },
+   "de_ex": "192.0.2.40",
+   "vers_ex": "192.0.2.51, 192.0.2.52"
+  },
+  {
+   "de": {
+    "fr": "BMC des serveurs physiques",
+    "en": "physical server BMCs"
+   },
+   "vers": {
+    "fr": "appliance du plugin",
+    "en": "plugin appliance"
+   },
+   "proto": "TCP",
+   "ports": "443",
+   "objet": {
+    "fr": "serveurs physiques : ISO en média virtuel",
+    "en": "physical servers: ISO as virtual media"
+   },
+   "de_ex": "192.0.2.51, 192.0.2.52",
+   "vers_ex": "192.0.2.40"
+  },
+  {
+   "de": {
+    "fr": "appliance du plugin",
+    "en": "plugin appliance"
+   },
+   "vers": {
+    "fr": "Internet (GitHub)",
+    "en": "Internet (GitHub)"
+   },
+   "proto": "TCP",
+   "ports": "443",
+   "objet": {
+    "fr": "facultatif : versions publiées",
+    "en": "optional: published versions"
+   },
+   "de_ex": "192.0.2.40",
+   "vers_ex": "internet"
+  },
+  {
+   "de": {
+    "fr": "appliance du plugin",
+    "en": "plugin appliance"
+   },
+   "vers": {
+    "fr": "serveurs DNS",
+    "en": "DNS servers"
+   },
+   "proto": "UDP",
+   "ports": "53",
+   "objet": {
+    "fr": "résolution de noms",
+    "en": "name resolution"
+   },
+   "de_ex": "192.0.2.40",
+   "vers_ex": "192.0.2.53"
+  },
+  {
+   "de": {
+    "fr": "appliance du plugin",
+    "en": "plugin appliance"
+   },
+   "vers": {
+    "fr": "serveurs DNS",
+    "en": "DNS servers"
+   },
+   "proto": "TCP",
+   "ports": "53",
+   "objet": {
+    "fr": "résolution de noms",
+    "en": "name resolution"
+   },
+   "de_ex": "192.0.2.40",
+   "vers_ex": "192.0.2.53"
+  },
+  {
+   "de": {
+    "fr": "appliance du plugin",
+    "en": "plugin appliance"
+   },
+   "vers": {
+    "fr": "serveurs NTP",
+    "en": "NTP servers"
+   },
+   "proto": "UDP",
+   "ports": "123",
+   "objet": {
+    "fr": "heure",
+    "en": "time"
+   },
+   "de_ex": "192.0.2.40",
+   "vers_ex": "192.0.2.123"
+  },
+  {
+   "de": {
+    "fr": "kstore, réseau de réplication",
+    "en": "kstore, replication network"
+   },
+   "vers": {
+    "fr": "kstore, réseau de réplication",
+    "en": "kstore, replication network"
+   },
+   "proto": "TCP",
+   "ports": "7789",
+   "objet": {
+    "fr": "cluster HA : réplication (réglé dans kstore)",
+    "en": "HA cluster: replication (set in kstore)"
+   },
+   "de_ex": "203.0.113.128/30",
+   "vers_ex": "203.0.113.128/30"
+  },
+  {
+   "de": {
+    "fr": "kstore, réseau de réplication",
+    "en": "kstore, replication network"
+   },
+   "vers": {
+    "fr": "kstore, réseau de réplication",
+    "en": "kstore, replication network"
+   },
+   "proto": "UDP",
+   "ports": "7795",
+   "objet": {
+    "fr": "cluster HA : surveillance mutuelle (réglé dans kstore)",
+    "en": "HA cluster: mutual monitoring (set in kstore)"
+   },
+   "de_ex": "203.0.113.128/30",
+   "vers_ex": "203.0.113.128/30"
+  },
+  {
+   "de": {
+    "fr": "kstore, adresses de management",
+    "en": "kstore, management addresses"
+   },
+   "vers": {
+    "fr": "témoin",
+    "en": "witness"
+   },
+   "proto": "UDP",
+   "ports": "7796",
+   "objet": {
+    "fr": "cluster actif / actif : témoin (réglé dans kstore)",
+    "en": "active / active cluster: witness (set in kstore)"
+   },
+   "de_ex": "192.0.2.21, 192.0.2.22",
+   "vers_ex": "192.0.2.25"
+  }
+ ],
+ "zones": [
+  {
+   "zone": {
+    "fr": "postes du vSphere Client",
+    "en": "vSphere Client workstations"
+   },
+   "exemple": "198.51.100.0/24"
+  },
+  {
+   "zone": {
+    "fr": "poste d'administration",
+    "en": "administration workstation"
+   },
+   "exemple": "198.51.100.10"
+  },
+  {
+   "zone": {
+    "fr": "vCenter Server",
+    "en": "vCenter Server"
+   },
+   "exemple": "192.0.2.10"
+  },
+  {
+   "zone": {
+    "fr": "appliance du plugin",
+    "en": "plugin appliance"
+   },
+   "exemple": "192.0.2.40"
+  },
+  {
+   "zone": {
+    "fr": "kstore, adresses de management",
+    "en": "kstore, management addresses"
+   },
+   "exemple": "192.0.2.21, 192.0.2.22"
+  },
+  {
+   "zone": {
+    "fr": "kstore, adresse de stockage ou du cluster",
+    "en": "kstore, storage or cluster address"
+   },
+   "exemple": "203.0.113.20"
+  },
+  {
+   "zone": {
+    "fr": "kstore, réseau de réplication",
+    "en": "kstore, replication network"
+   },
+   "exemple": "203.0.113.128/30"
+  },
+  {
+   "zone": {
+    "fr": "ESXi, VMkernel de stockage",
+    "en": "ESXi, storage VMkernel"
+   },
+   "exemple": "203.0.113.31, 203.0.113.32"
+  },
+  {
+   "zone": {
+    "fr": "ESXi, adresse de management",
+    "en": "ESXi, management address"
+   },
+   "exemple": "192.0.2.31, 192.0.2.32"
+  },
+  {
+   "zone": {
+    "fr": "BMC des serveurs physiques",
+    "en": "physical server BMCs"
+   },
+   "exemple": "192.0.2.51, 192.0.2.52"
+  },
+  {
+   "zone": {
+    "fr": "Internet (GitHub)",
+    "en": "Internet (GitHub)"
+   },
+   "exemple": "internet"
+  },
+  {
+   "zone": {
+    "fr": "serveurs DNS",
+    "en": "DNS servers"
+   },
+   "exemple": "192.0.2.53"
+  },
+  {
+   "zone": {
+    "fr": "serveurs NTP",
+    "en": "NTP servers"
+   },
+   "exemple": "192.0.2.123"
+  },
+  {
+   "zone": {
+    "fr": "témoin",
+    "en": "witness"
+   },
+   "exemple": "192.0.2.25"
+  }
+ ],
+ "nft": {
+  "fr": "table inet kstore_vcenter {\n  chain forward {\n    type filter hook forward priority 0; policy drop;\n    ct state established,related accept\n    ip saddr { 198.51.100.0/24 } ip daddr { 192.0.2.10 } tcp dport { 443 } accept    # vSphere Client et plugin\n    ip saddr { 192.0.2.10 } ip daddr { 192.0.2.40 } tcp dport { 443 } accept    # manifeste, vues et API du plugin\n    ip saddr { 192.0.2.40 } ip daddr { 192.0.2.10 } tcp dport { 443 } accept    # SDK vSphere, sessions, esxcli, enregistrement\n    ip saddr { 198.51.100.10 } ip daddr { 192.0.2.40 } tcp dport { 443 } accept    # page d'administration\n    ip saddr { 192.0.2.40 } ip daddr { 192.0.2.21, 192.0.2.22 } tcp dport { 443 } accept    # API de kstore (chaque nœud d'un cluster)\n    ip saddr { 203.0.113.31, 203.0.113.32 } ip daddr { 203.0.113.20 } tcp dport { 111, 2049, 20048 } accept    # datastores NFS 3\n    ip saddr { 203.0.113.31, 203.0.113.32 } ip daddr { 203.0.113.20 } udp dport { 111, 2049, 20048 } accept    # datastores NFS 3\n    ip saddr { 203.0.113.31, 203.0.113.32 } ip daddr { 203.0.113.20 } tcp dport { 3260 } accept    # datastores VMFS sur iSCSI\n    ip saddr { 203.0.113.31, 203.0.113.32 } ip daddr { 203.0.113.20 } icmp type echo-request accept    # contrôle du MTU (vmkping -d)\n    ip saddr { 192.0.2.40 } ip daddr { 192.0.2.31, 192.0.2.32 } tcp dport { 443 } accept    # déploiement en VM : disques de l'OVA\n    ip saddr { 192.0.2.40 } ip daddr { 192.0.2.51, 192.0.2.52 } tcp dport { 443 } accept    # serveurs physiques : Redfish\n    ip saddr { 192.0.2.51, 192.0.2.52 } ip daddr { 192.0.2.40 } tcp dport { 443 } accept    # serveurs physiques : ISO en média virtuel\n    ip saddr { 192.0.2.40 } tcp dport { 443 } accept    # facultatif : versions publiées\n    ip saddr { 192.0.2.40 } ip daddr { 192.0.2.53 } udp dport { 53 } accept    # résolution de noms\n    ip saddr { 192.0.2.40 } ip daddr { 192.0.2.53 } tcp dport { 53 } accept    # résolution de noms\n    ip saddr { 192.0.2.40 } ip daddr { 192.0.2.123 } udp dport { 123 } accept    # heure\n    ip saddr { 203.0.113.128/30 } ip daddr { 203.0.113.128/30 } tcp dport { 7789 } accept    # cluster HA : réplication (réglé dans kstore)\n    ip saddr { 203.0.113.128/30 } ip daddr { 203.0.113.128/30 } udp dport { 7795 } accept    # cluster HA : surveillance mutuelle (réglé dans kstore)\n    ip saddr { 192.0.2.21, 192.0.2.22 } ip daddr { 192.0.2.25 } udp dport { 7796 } accept    # cluster actif / actif : témoin (réglé dans kstore)\n  }\n}",
+  "en": "table inet kstore_vcenter {\n  chain forward {\n    type filter hook forward priority 0; policy drop;\n    ct state established,related accept\n    ip saddr { 198.51.100.0/24 } ip daddr { 192.0.2.10 } tcp dport { 443 } accept    # vSphere Client and plugin\n    ip saddr { 192.0.2.10 } ip daddr { 192.0.2.40 } tcp dport { 443 } accept    # plugin manifest, views and API\n    ip saddr { 192.0.2.40 } ip daddr { 192.0.2.10 } tcp dport { 443 } accept    # vSphere SDK, sessions, esxcli, registration\n    ip saddr { 198.51.100.10 } ip daddr { 192.0.2.40 } tcp dport { 443 } accept    # administration page\n    ip saddr { 192.0.2.40 } ip daddr { 192.0.2.21, 192.0.2.22 } tcp dport { 443 } accept    # kstore API (each node of a cluster)\n    ip saddr { 203.0.113.31, 203.0.113.32 } ip daddr { 203.0.113.20 } tcp dport { 111, 2049, 20048 } accept    # NFS 3 datastores\n    ip saddr { 203.0.113.31, 203.0.113.32 } ip daddr { 203.0.113.20 } udp dport { 111, 2049, 20048 } accept    # NFS 3 datastores\n    ip saddr { 203.0.113.31, 203.0.113.32 } ip daddr { 203.0.113.20 } tcp dport { 3260 } accept    # VMFS datastores on iSCSI\n    ip saddr { 203.0.113.31, 203.0.113.32 } ip daddr { 203.0.113.20 } icmp type echo-request accept    # MTU check (vmkping -d)\n    ip saddr { 192.0.2.40 } ip daddr { 192.0.2.31, 192.0.2.32 } tcp dport { 443 } accept    # VM deployment: OVA disks\n    ip saddr { 192.0.2.40 } ip daddr { 192.0.2.51, 192.0.2.52 } tcp dport { 443 } accept    # physical servers: Redfish\n    ip saddr { 192.0.2.51, 192.0.2.52 } ip daddr { 192.0.2.40 } tcp dport { 443 } accept    # physical servers: ISO as virtual media\n    ip saddr { 192.0.2.40 } tcp dport { 443 } accept    # optional: published versions\n    ip saddr { 192.0.2.40 } ip daddr { 192.0.2.53 } udp dport { 53 } accept    # name resolution\n    ip saddr { 192.0.2.40 } ip daddr { 192.0.2.53 } tcp dport { 53 } accept    # name resolution\n    ip saddr { 192.0.2.40 } ip daddr { 192.0.2.123 } udp dport { 123 } accept    # time\n    ip saddr { 203.0.113.128/30 } ip daddr { 203.0.113.128/30 } tcp dport { 7789 } accept    # HA cluster: replication (set in kstore)\n    ip saddr { 203.0.113.128/30 } ip daddr { 203.0.113.128/30 } udp dport { 7795 } accept    # HA cluster: mutual monitoring (set in kstore)\n    ip saddr { 192.0.2.21, 192.0.2.22 } ip daddr { 192.0.2.25 } udp dport { 7796 } accept    # active / active cluster: witness (set in kstore)\n  }\n}"
+ },
+ "textes": {
+  "titre": {
+   "fr": "Ports et flux réseau",
+   "en": "Ports and network flows"
+  },
+  "produit": {
+   "fr": "kstore vCenter Plugin",
+   "en": "kstore vCenter Plugin"
+  },
+  "chapo": {
+   "fr": "Flux réseau du plugin selon le mode de déploiement, avec le port, le protocole (TCP ou UDP) et le sens de chaque connexion. Tous les flux sont relevés dans le code du plugin et de kstore. Les adresses des schémas sont des exemples (plages de documentation RFC 5737).",
+   "en": "Network flows of the plugin for each deployment mode, with the port, the protocol (TCP or UDP) and the direction of each connection. All flows come from the plugin and kstore source code. Addresses in the diagrams are examples (RFC 5737 documentation ranges)."
+  },
+  "schemas": {
+   "fr": "Schémas",
+   "en": "Diagrams"
+  },
+  "tableau": {
+   "fr": "Tableau des flux",
+   "en": "Flow table"
+  },
+  "tableau_note": {
+   "fr": "Sens : vu de l'appliance (entrant, sortant) ; « hors appliance » : flux entre d'autres équipements, nécessaires au fonctionnement du plugin.",
+   "en": "Direction: as seen from the appliance (inbound, outbound); \"not via appliance\": flows between other devices that the plugin needs."
+  },
+  "ha": {
+   "fr": "Flux internes d'un cluster HA kstore",
+   "en": "Internal flows of a kstore HA cluster"
+  },
+  "ha_note": {
+   "fr": "Réglés et ouverts par kstore ; le plugin crée les clusters en mode actif / passif (sans témoin). Le témoin sert au mode actif / actif, configuré dans kstore.",
+   "en": "Set and opened by kstore; the plugin creates clusters in active / passive mode (no witness). The witness is used by the active / active mode, configured in kstore."
+  },
+  "appliance": {
+   "fr": "Pare-feu de l'appliance",
+   "en": "Appliance firewall"
+  },
+  "appliance_note": {
+   "fr": "Fichier appliance/nftables.conf, chargé au démarrage (nftables.service).",
+   "en": "File appliance/nftables.conf, loaded at boot (nftables.service)."
+  },
+  "annexe": {
+   "fr": "Annexe : règles de pare-feu à ouvrir",
+   "en": "Appendix: firewall rules to open"
+  },
+  "annexe_note": {
+   "fr": "Entre les zones, sur les pare-feu du réseau. Adresses d'exemple à remplacer par les vôtres.",
+   "en": "Between zones, on the network firewalls. Example addresses, to be replaced with yours."
+  },
+  "zones": {
+   "fr": "Adresses d'exemple des zones",
+   "en": "Example zone addresses"
+  },
+  "nft": {
+   "fr": "Règles nftables d'exemple (pare-feu Linux placé entre les zones)",
+   "en": "Example nftables rules (Linux firewall placed between the zones)"
+  },
+  "zone": {
+   "fr": "Zone",
+   "en": "Zone"
+  },
+  "exemple": {
+   "fr": "Exemple",
+   "en": "Example"
+  },
+  "genere": {
+   "fr": "Page générée par tools/docs/schema-ports.py",
+   "en": "Page generated by tools/docs/schema-ports.py"
+  },
+  "theme": {
+   "fr": "Thème",
+   "en": "Theme"
+  },
+  "clair": {
+   "fr": "Clair",
+   "en": "Light"
+  },
+  "sombre": {
+   "fr": "Sombre",
+   "en": "Dark"
+  },
+  "langue": {
+   "fr": "Langue",
+   "en": "Language"
+  },
+  "auto": {
+   "fr": "Auto",
+   "en": "Auto"
+  },
+  "doc": {
+   "fr": "Documentation",
+   "en": "Documentation"
+  }
+ }
+}

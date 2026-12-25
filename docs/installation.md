@@ -10,7 +10,7 @@ son fichier `SHA256SUMS` sur la page des versions du projet.
 | vCenter Server | 8.0 U3 (manifeste de remote plugin 1.2.0) |
 | Ressources de l'appliance | 2 vCPU, 4 Go de mémoire, 24 Go de disque (provisionnement fin possible) ; matériel virtuel vmx-19, démarrage EFI, type invité Debian 11 64 bits (hôte ESXi 7.0 U2 ou suivant) |
 | Réseau | Une adresse IP joignable **par vCenter** (le vSphere Client charge le plugin par le proxy de vCenter) et par les systèmes kstore gérés |
-| Flux | navigateur / vCenter → appliance : TCP 443 ; appliance → vCenter : TCP 443 ; appliance → kstore : TCP 443 ; appliance → ESXi : TCP 443 (envoi des disques lors d'un déploiement) ; appliance → `github.com` / `objects.githubusercontent.com` : TCP 443 (facultatif : dernière version de kstore et du plugin) ; serveurs physiques : appliance → BMC (iDRAC / iLO) : TCP 443 (Redfish) et BMC → appliance : TCP 443 (lecture de l'ISO en média virtuel) |
+| Flux | navigateur / vCenter → appliance : TCP 443 ; appliance → vCenter : TCP 443 ; appliance → kstore : TCP 443 ; appliance → ESXi : TCP 443 (envoi des disques lors d'un déploiement) ; appliance → `api.github.com`, `github.com`, `release-assets.githubusercontent.com` : TCP 443 (facultatif : dernière version de kstore et du plugin) ; serveurs physiques : appliance → BMC (iDRAC / iLO) : TCP 443 (Redfish) et BMC → appliance : TCP 443 (lecture de l'ISO en média virtuel) ; ESXi → kstore : NFS 3 (111, 2049, 20048 en TCP et UDP), iSCSI TCP 3260 ; DNS 53, NTP UDP 123. Détail, schémas et règles de pare-feu : [ports.md](ports.md) |
 | Compte d'enregistrement | Compte vCenter avec le privilège *Extension > Enregistrer une extension* (et *Mettre à jour*, *Annuler l'enregistrement*) |
 
 ## 2. Contrôler et déployer l'OVA
@@ -55,7 +55,8 @@ La console de la VM affiche l'adresse de la page d'administration.
 
 1. Ouvrir `https://<appliance>/` et se connecter avec le compte `admin`.
    Les sélecteurs de l'en-tête choisissent le thème (Automatique = thème du système, Clair, Sombre) et la langue
-   (Français, English) ; le choix est gardé par le navigateur.
+   (Français, English) ; le choix est gardé par le navigateur. Les liens **Ports et flux réseau** et **À propos**
+   de la page de connexion s'ouvrent sans compte ; une fois connecté, ce sont les onglets **Ports** et **À propos**.
 2. Onglet **vCenter** : saisir l'adresse du vCenter, cliquer **Lire le certificat**, comparer l'empreinte affichée
    à celle relevée sur vCenter, cocher la case de confiance.
 3. Saisir le compte d'enregistrement et son mot de passe (utilisés pour cette seule opération, jamais conservés),

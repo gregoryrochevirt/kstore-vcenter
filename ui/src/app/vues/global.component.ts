@@ -3,7 +3,8 @@ import { ApiService } from '../services/api.service';
 import { I18nService } from '../services/i18n.service';
 import { SdkService } from '../services/sdk.service';
 
-/** Vue globale « kstore » (menu du vSphere Client) : systèmes kstore, datastores portés par kstore, opérations. */
+/** Vue globale « kstore » (menu du vSphere Client) : systèmes kstore, datastores portés par kstore, opérations,
+ *  capacité, à propos du plugin. */
 @Component({
   selector: 'kvcp-global',
   template: `
@@ -145,6 +146,12 @@ import { SdkService } from '../services/sdk.service';
         <kvcp-capacite></kvcp-capacite>
       </clr-tab-content>
     </clr-tab>
+    <clr-tab>
+      <button clrTabLink>{{ 'À propos' | t }}</button>
+      <clr-tab-content *clrIfActive>
+        <kvcp-apropos [version]="version"></kvcp-apropos>
+      </clr-tab-content>
+    </clr-tab>
   </clr-tabs>
 </div>`,
 })
@@ -158,6 +165,7 @@ export class GlobalComponent implements OnInit {
   chargeDs = false;
   erreur = '';
   droits: any = {};
+  version = '';
 
   constructor(private api: ApiService, private sdk: SdkService, public i18n: I18nService) {}
 
@@ -165,6 +173,7 @@ export class GlobalComponent implements OnInit {
     this.sdk.surRafraichissement(() => this.charger(false));
     try {
       const c = await this.api.get('/contexte');
+      this.version = c.version || '';
       this.droits = { systemes: c.privileges['KstoreVcenter.Systemes'], deployer: c.privileges['KstoreVcenter.Deployer'] };
     } catch (e: any) { this.erreur = e.message; }
     this.charger(false);

@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="kp-schema" width="1160" height="720" viewBox="0 0 1160 720" role="img" aria-label="Plugin et un système kstore">
+<title>Plugin et un système kstore</title>
+<style>
+.kp-schema { font-family: Metropolis, "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+.kp-fond { fill: var(--kp-fond, #ffffff); stroke: var(--kp-cadre, #c9d2d8); }
+.kp-zone { fill: var(--kp-zone, #f4f7f9); stroke: var(--kp-zone-bord, #8c9ba5); stroke-dasharray: 5 4; }
+.kp-zone-t { fill: var(--kp-sous, #4f616d); font-size: 12px; font-weight: 600; }
+.kp-boite { fill: var(--kp-boite, #ffffff); stroke: var(--kp-bord, #6b7c87); stroke-width: 1.2; }
+.kp-ico { color: var(--kp-ico, #314351); }
+.kp-titre { fill: var(--kp-titre, #21333b); font-size: 14px; font-weight: 600; }
+.kp-sous { fill: var(--kp-sous, #4f616d); font-size: 12px; }
+.kp-l { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.kp-tcp { stroke: var(--kp-tcp, #0072a3); }
+.kp-udp { stroke: var(--kp-udp, #c25400); stroke-dasharray: 7 5; }
+.kp-fl-tcp { fill: var(--kp-tcp, #0072a3); }
+.kp-fl-udp { fill: var(--kp-udp, #c25400); }
+.kp-pill rect { fill: var(--kp-fond, #ffffff); stroke-width: 1.2; }
+.kp-pill text { font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kp-p-tcp rect { stroke: var(--kp-tcp, #0072a3); } .kp-p-tcp text { fill: var(--kp-tcp-t, #00567a); }
+.kp-p-udp rect { stroke: var(--kp-udp, #c25400); } .kp-p-udp text { fill: var(--kp-udp-t, #8a3c00); }
+.kp-leg { fill: var(--kp-sous, #4f616d); font-size: 12px; }
+.kp-note { fill: var(--kp-sous, #4f616d); font-size: 12px; font-style: italic; }
+</style>
+<defs>
+<marker id="kp-f-tcp-1-fr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="kp-fl-tcp" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="kp-f-udp-1-fr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="kp-fl-udp" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="kp-fond" x="0.5" y="0.5" width="1159" height="719" rx="3"/>
+<path class="kp-l kp-tcp" d="M580,94 L580,190" marker-end="url(#kp-f-tcp-1-fr)"/>
+<path class="kp-l kp-tcp" d="M520,254 L520,360" marker-end="url(#kp-f-tcp-1-fr)"/>
+<path class="kp-l kp-tcp" d="M640,360 L640,254" marker-end="url(#kp-f-tcp-1-fr)"/>
+<path class="kp-l kp-tcp" d="M175,94 L175,380 L445,380" marker-end="url(#kp-f-tcp-1-fr)"/>
+<path class="kp-l kp-tcp" d="M715,372 L985,372 L985,272" marker-end="url(#kp-f-tcp-1-fr)"/>
+<path class="kp-l kp-tcp" d="M715,414 L870,414" marker-end="url(#kp-f-tcp-1-fr)"/>
+<path class="kp-l kp-udp" d="M715,436 L870,436" marker-end="url(#kp-f-udp-1-fr)"/>
+<path class="kp-l kp-tcp" d="M580,442 L580,500 L995,500 L995,560" marker-end="url(#kp-f-tcp-1-fr)"/>
+<path class="kp-l kp-tcp" d="M290,580 L870,580" marker-end="url(#kp-f-tcp-1-fr)"/>
+<path class="kp-l kp-udp" d="M290,606 L870,606" marker-end="url(#kp-f-udp-1-fr)"/>
+<path class="kp-l kp-tcp" d="M290,632 L870,632" marker-end="url(#kp-f-tcp-1-fr)"/>
+<g class="kp-n"><rect class="kp-boite" x="40" y="30" width="270" height="64" rx="4"/>
+<svg class="kp-ico" x="54" y="44" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8.5h18M6 6.3h.01M8.5 6.3h.01"/></svg>
+<text class="kp-titre" x="92" y="56">Navigateur</text>
+<text class="kp-sous" x="92" y="74">page d&#x27;administration</text>
+</g>
+<g class="kp-n"><rect class="kp-boite" x="445" y="30" width="270" height="64" rx="4"/>
+<svg class="kp-ico" x="459" y="44" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8.5h18M6 6.3h.01M8.5 6.3h.01"/></svg>
+<text class="kp-titre" x="497" y="56">Navigateur</text>
+<text class="kp-sous" x="497" y="74">vSphere Client</text>
+</g>
+<g class="kp-n"><rect class="kp-boite" x="830" y="190" width="310" height="82" rx="4"/>
+<svg class="kp-ico" x="844" y="204" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 9.5 4.25 4.25 0 0 0 7 18z"/></svg>
+<text class="kp-titre" x="882" y="216">GitHub (facultatif)</text>
+<text class="kp-sous" x="882" y="234">api.github.com, github.com</text>
+<text class="kp-sous" x="882" y="251">release-assets.githubusercontent.com</text>
+</g>
+<g class="kp-n"><rect class="kp-boite" x="445" y="190" width="270" height="64" rx="4"/>
+<svg class="kp-ico" x="459" y="204" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="17" rx="2"/><path d="M7 9l2.5 6L12 9l2.5 6L17 9"/></svg>
+<text class="kp-titre" x="497" y="216">vCenter Server</text>
+<text class="kp-sous" x="497" y="234">192.0.2.10</text>
+</g>
+<g class="kp-n"><rect class="kp-boite" x="445" y="360" width="270" height="82" rx="4"/>
+<svg class="kp-ico" x="459" y="374" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 12.5h10M7 16h6"/></svg>
+<text class="kp-titre" x="497" y="386">Appliance du plugin</text>
+<text class="kp-sous" x="497" y="404">192.0.2.40</text>
+<text class="kp-sous" x="497" y="421">pare-feu : 443/TCP entrant</text>
+</g>
+<g class="kp-n"><rect class="kp-boite" x="870" y="400" width="270" height="64" rx="4"/>
+<svg class="kp-ico" x="884" y="414" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+<text class="kp-titre" x="922" y="426">DNS, NTP</text>
+<text class="kp-sous" x="922" y="444">192.0.2.53, 192.0.2.123</text>
+</g>
+<g class="kp-n"><rect class="kp-boite" x="40" y="560" width="250" height="82" rx="4"/>
+<svg class="kp-ico" x="54" y="574" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="6.5" y="7.5" width="4.5" height="4" rx=".8"/><rect x="13" y="7.5" width="4.5" height="4" rx=".8"/><rect x="6.5" y="13" width="4.5" height="4" rx=".8"/><rect x="13" y="13" width="4.5" height="4" rx=".8"/></svg>
+<text class="kp-titre" x="92" y="586">Hôtes ESXi</text>
+<text class="kp-sous" x="92" y="604">stockage 203.0.113.31-32</text>
+<text class="kp-sous" x="92" y="621">esxcli relayé par vCenter</text>
+</g>
+<g class="kp-n"><rect class="kp-boite" x="870" y="560" width="250" height="82" rx="4"/>
+<svg class="kp-ico" x="884" y="574" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V6"/><path d="M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8"/></svg>
+<text class="kp-titre" x="922" y="586">kstore</text>
+<text class="kp-sous" x="922" y="604">management 192.0.2.20</text>
+<text class="kp-sous" x="922" y="621">stockage 203.0.113.20</text>
+</g>
+<g class="kp-pill kp-p-tcp"><rect x="543.6" y="132.0" width="72.8" height="20" rx="10"/><text x="580.0" y="146.0" text-anchor="middle">443/TCP</text></g>
+<text class="kp-leg" x="624.375" y="137.9" text-anchor="start">vues et API du plugin</text>
+<text class="kp-leg" x="624.375" y="154.1" text-anchor="start">par le proxy de vCenter</text>
+<g class="kp-pill kp-p-tcp"><rect x="483.6" y="297.0" width="72.8" height="20" rx="10"/><text x="520.0" y="311.0" text-anchor="middle">443/TCP</text></g>
+<text class="kp-leg" x="475.625" y="302.9" text-anchor="end">manifeste plugin.json,</text>
+<text class="kp-leg" x="475.625" y="319.1" text-anchor="end">vues et API relayées</text>
+<g class="kp-pill kp-p-tcp"><rect x="603.6" y="297.0" width="72.8" height="20" rx="10"/><text x="640.0" y="311.0" text-anchor="middle">443/TCP</text></g>
+<text class="kp-leg" x="684.375" y="294.8" text-anchor="start">SDK vSphere, session</text>
+<text class="kp-leg" x="684.375" y="311.0" text-anchor="start">clonée, esxcli,</text>
+<text class="kp-leg" x="684.375" y="327.2" text-anchor="start">enregistrement</text>
+<g class="kp-pill kp-p-tcp"><rect x="138.6" y="169.8" width="72.8" height="20" rx="10"/><text x="175.0" y="183.8" text-anchor="middle">443/TCP</text></g>
+<text class="kp-leg" x="219.375" y="175.7" text-anchor="start">administration</text>
+<text class="kp-leg" x="219.375" y="191.9" text-anchor="start">de l&#x27;appliance</text>
+<g class="kp-pill kp-p-tcp"><rect x="948.6" y="312.0" width="72.8" height="20" rx="10"/><text x="985.0" y="326.0" text-anchor="middle">443/TCP</text></g>
+<text class="kp-leg" x="1029.375" y="326.0" text-anchor="start">versions publiées</text>
+<g class="kp-pill kp-p-tcp"><rect x="759.8" y="404.0" width="65.5" height="20" rx="10"/><text x="792.5" y="418.0" text-anchor="middle">53/TCP</text></g>
+<g class="kp-pill kp-p-udp"><rect x="742.7" y="426.0" width="99.6" height="20" rx="10"/><text x="792.5" y="440.0" text-anchor="middle">53 · 123/UDP</text></g>
+<g class="kp-pill kp-p-tcp"><rect x="800.9" y="490.0" width="72.8" height="20" rx="10"/><text x="837.3" y="504.0" text-anchor="middle">443/TCP</text></g>
+<text class="kp-leg" x="837.3" y="480.0" text-anchor="middle">API de kstore (jeton vsphere)</text>
+<g class="kp-pill kp-p-tcp"><rect x="382.6" y="570.0" width="162.7" height="20" rx="10"/><text x="464.0" y="584.0" text-anchor="middle">111 · 2049 · 20048/TCP</text></g>
+<g class="kp-pill kp-p-udp"><rect x="382.6" y="596.0" width="162.7" height="20" rx="10"/><text x="464.0" y="610.0" text-anchor="middle">111 · 2049 · 20048/UDP</text></g>
+<g class="kp-pill kp-p-tcp"><rect x="424.0" y="622.0" width="80.0" height="20" rx="10"/><text x="464.0" y="636.0" text-anchor="middle">3260/TCP</text></g>
+<text class="kp-note" x="580" y="664.0" text-anchor="middle">ESXi vers kstore : NFS 3 (111, 2049, 20048 en TCP et UDP), iSCSI 3260/TCP (VMFS)</text>
+<path class="kp-l kp-tcp" d="M24,698 L70,698" marker-end="url(#kp-f-tcp-1-fr)"/>
+<text class="kp-leg" x="80" y="702">TCP : trait plein, bleu</text>
+<path class="kp-l kp-udp" d="M234.48000000000002,698 L280.48,698" marker-end="url(#kp-f-udp-1-fr)"/>
+<text class="kp-leg" x="290.48" y="702">UDP : tirets, orange</text>
+<text class="kp-leg" x="435.8400000000001" y="702">Flèche : vers le service qui reçoit la connexion (double : dans les deux sens)</text>
+</svg>

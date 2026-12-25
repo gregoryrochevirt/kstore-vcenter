@@ -12,7 +12,7 @@ Le plugin est livré sous la forme d'une **appliance virtuelle (OVA)**. Elle ser
 
 | Où, dans le vSphere Client | Quoi |
 |---|---|
-| Menu ☰ > **kstore** (vue globale) | Systèmes kstore (ajout par adresse + jeton API, empreinte du certificat épinglée), état, capacité, alertes ; correspondance datastores ↔ volumes kstore ; opérations en cours et terminées ; historique de capacité (graphique, intervalle et rétention réglables) |
+| Menu ☰ > **kstore** (vue globale) | Systèmes kstore (ajout par adresse + jeton API, empreinte du certificat épinglée), état, capacité, alertes ; correspondance datastores ↔ volumes kstore ; opérations en cours et terminées ; historique de capacité (graphique, intervalle et rétention réglables) ; à propos du plugin |
 | Cluster / hôte > **Résumé** | Carte kstore : datastores kstore de l'objet, capacité, alertes |
 | Cluster / hôte > **Surveiller > kstore** | Datastores kstore, systèmes, hôtes et leur conformité |
 | Cluster / hôte > **Configurer > Bonnes pratiques hôte kstore** | Contrôle des réglages NFS / iSCSI recommandés ; réseau et chemins : liaison de ports iSCSI, MTU de bout en bout (avec vmkping sans fragmentation), réseau dédié, Round Robin / IOPS=1 et règle SATP des LUN kstore |
@@ -81,6 +81,13 @@ Mise à jour : page d'administration, onglet **Mise à jour** (dernière version
 
 Voir [docs/utilisation.md](docs/utilisation.md).
 
+## Ports et flux réseau
+
+Schémas de déploiement, tableau des flux (port, TCP / UDP, sens, chiffrement, défaut), pare-feu de l'appliance et
+règles à ouvrir : [docs/ports.md](docs/ports.md), page autonome [docs/ports.html](docs/ports.html) (thème clair /
+sombre, français / anglais), et onglet **Ports** de la page d'administration de l'appliance (visible aussi sans
+connexion).
+
 ## Sécurité
 
 - Authentification par la session de l'utilisateur du vSphere Client (*clone ticket*) : chaque action est exécutée
@@ -90,7 +97,8 @@ Voir [docs/utilisation.md](docs/utilisation.md).
 - TLS vers kstore, vers vCenter et vers les BMC vérifié par empreinte SHA-256 épinglée à l'ajout ; identifiants des
   BMC chiffrés comme les jetons. L'ISO d'un serveur physique est servie à une adresse à jeton aléatoire (256 bits)
   révoquée à la fin de l'opération.
-- Appliance : service web sans privilège (compte `kvcp`), pare-feu limité au port 443, compte root verrouillé.
+- Appliance : service web sans privilège (compte `kvcp`), pare-feu limité au port 443 (TCP), aucun serveur SSH, compte
+  root verrouillé. Flux détaillés : [docs/ports.md](docs/ports.md).
 
 ## Construction
 
@@ -101,6 +109,16 @@ appliance/build-ova.sh <version>     # → dist/kstore-vcenter-<version>.ova, .k
 Sans droits root (mmdebstrap en mode *unshare*). Paquets nécessaires : `mmdebstrap uidmap e2fsprogs fdisk mtools
 grub-efi-amd64-bin qemu-utils`, Node.js 20. Tests : `python3 -m pytest tests`.
 
+## Auteurs
+
+Gregory Roche et Claude Code. Page **À propos** dans la page d'administration de l'appliance et dans la vue globale
+kstore du vSphere Client.
+
+> L'intelligence artificielle est formidable, ne lui faites pas confiance.
+>
+> kstore-vcenter a été écrit avec l'aide d'une IA : malgré tous ses talents, elle se trompe parfois, exactement comme
+> les humains. Vérifiez vos sauvegardes 😊
+
 ## Licence
 
-AGPL-3.0-or-later — voir [LICENSE](LICENSE).
+AGPL-3.0-or-later — voir [LICENSE](LICENSE). Code source : https://github.com/gregoryrochevirt/kstore-vcenter

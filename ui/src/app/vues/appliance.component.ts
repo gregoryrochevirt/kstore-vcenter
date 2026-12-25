@@ -3,7 +3,8 @@ import { I18nService } from '../services/i18n.service';
 import { SdkService } from '../services/sdk.service';
 
 /** Page d'administration de l'appliance (navigateur, hors vSphere Client) : compte admin, enregistrement du plugin
- *  dans vCenter, certificat, mise à jour de l'appliance, journal d'audit. */
+ *  dans vCenter, certificat, mise à jour de l'appliance, journal d'audit, ports et flux réseau, à propos (ces deux
+ *  dernières pages aussi sans connexion). */
 @Component({
   selector: 'kvcp-appliance',
   template: `
@@ -27,7 +28,7 @@ import { SdkService } from '../services/sdk.service';
 </header>
 <div class="content-container"><div class="content-area">
 <div class="kvcp-vue">
-  <div class="login-wrapper" *ngIf="!csrf">
+  <div class="login-wrapper" *ngIf="!csrf && !libre">
     <form class="login" (ngSubmit)="connexion()">
       <section class="title">
         <h3 class="welcome">kstore vCenter Plugin</h3>
@@ -44,9 +45,19 @@ import { SdkService } from '../services/sdk.service';
         </clr-password-container>
         <div class="error active" *ngIf="erreur">{{ erreur }}</div>
         <button type="submit" class="btn btn-primary" [disabled]="!mdp || occupe">{{ 'Connexion' | t }}</button>
+        <div class="kvcp-liens-libres">
+          <a href="javascript:void(0)" (click)="libre = 'ports'">{{ 'Ports et flux réseau' | t }}</a>
+          <a href="javascript:void(0)" (click)="libre = 'apropos'">{{ 'À propos' | t }}</a>
+        </div>
       </div>
     </form>
   </div>
+
+  <ng-container *ngIf="!csrf && libre">
+    <div class="kvcp-actions"><button class="btn btn-link" (click)="libre = ''">{{ '← Retour à la connexion' | t }}</button></div>
+    <kvcp-ports *ngIf="libre === 'ports'"></kvcp-ports>
+    <kvcp-apropos *ngIf="libre === 'apropos'" [version]="version"></kvcp-apropos>
+  </ng-container>
 
   <ng-container *ngIf="csrf && e">
     <div class="alert alert-danger" role="alert" *ngIf="erreur">
@@ -194,6 +205,14 @@ import { SdkService } from '../services/sdk.service';
           </clr-datagrid>
         </clr-tab-content>
       </clr-tab>
+      <clr-tab>
+        <button clrTabLink>{{ 'Ports' | t }}</button>
+        <clr-tab-content *clrIfActive><kvcp-ports></kvcp-ports></clr-tab-content>
+      </clr-tab>
+      <clr-tab>
+        <button clrTabLink>{{ 'À propos' | t }}</button>
+        <clr-tab-content *clrIfActive><kvcp-apropos [version]="e.version"></kvcp-apropos></clr-tab-content>
+      </clr-tab>
     </clr-tabs>
   </ng-container>
 </div>
@@ -220,6 +239,9 @@ export class ApplianceComponent implements OnInit {
 
   themePref = 'auto';
   langue = 'fr';
+  /** Page ouverte sans connexion : '' (connexion), 'ports' ou 'apropos'. */
+  libre = '';
+  version = '';
 
   constructor(private i18n: I18nService, private sdk: SdkService) {
     this.themePref = sdk.themePref();
@@ -249,6 +271,8 @@ export class ApplianceComponent implements OnInit {
   }
 
   async ngOnInit() {
+    fetch(new URL('../../health', document.baseURI).toString()).then(r => r.json())
+      .then(j => this.version = j.version || '').catch(() => { /* version affichée « — » */ });
     try { this.csrf = (await this.appel('GET', '/session')).csrf; await this.charger(); } catch { this.csrf = ''; }
   }
 

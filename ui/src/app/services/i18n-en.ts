@@ -1,6 +1,17 @@
 /** Traduction anglaise des textes de l'interface (clé = texte français). Contrôle : tools/i18n_extraire.py. */
 export const EN: { [fr: string]: string } = {
   "Sombre": "Dark",
+  "Ports": "Ports",
+  "Ports et flux réseau": "Ports and network flows",
+  "À propos": "About",
+  "← Retour à la connexion": "← Back to sign-in",
+  "Impossible de lire la description des ports.": "Unable to read the port description.",
+  "Version {0}": "Version {0}",
+  "Auteurs": "Authors",
+  "Gregory Roche et Claude Code": "Gregory Roche and Claude Code",
+  "Code source": "Source code",
+  "L'intelligence artificielle est formidable, ne lui faites pas confiance.": "Artificial intelligence is amazing — don't trust it.",
+  "kstore-vcenter a été écrit avec l'aide d'une IA : malgré tous ses talents, elle se trompe parfois, exactement comme les humains. Vérifiez vos sauvegardes 😊": "kstore-vcenter was written with the help of an AI: for all its talents, it sometimes gets things wrong, exactly like humans do. Check your backups 😊",
   "Clair": "Light",
   "Automatique": "Automatic",
   "Thème": "Theme",
