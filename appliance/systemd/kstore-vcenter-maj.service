@@ -1,0 +1,6 @@
+[Unit]
+Description=kstore vCenter Plugin : installation d'une mise à jour
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/kstore-vcenter/kstore-vcenter-maj

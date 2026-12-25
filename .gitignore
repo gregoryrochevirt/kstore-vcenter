@@ -1,0 +1,7 @@
+.local/
+__pycache__/
+*.pyc
+ui/node_modules/
+ui/.angular/
+dist/
+/server/kvcp/static/ui/

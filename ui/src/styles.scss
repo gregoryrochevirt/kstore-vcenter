@@ -1,0 +1,89 @@
+/* Mise en page seulement : couleurs, typographie et composants viennent de Clarity 15.13 / @cds/core 6.9.0, les
+   versions du vSphere Client 8.0.3 (thèmes clair et sombre par l'attribut cds-theme du body). */
+html, body { height: 100%; }
+/* Le vSphere Client 8.0.3 compose tout en Metropolis (Clarity City n'y est pas chargée) : même famille pour le texte
+   et les titres des composants @cds/core. */
+:root, body { --cds-global-typography-font-family: Metropolis, "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+  --cds-global-typography-header-font-family: Metropolis, "Avenir Next", "Helvetica Neue", Arial, sans-serif; }
+/* Titre de vue : comme les titres des vues natives (h2.settingsBlockTitle : 22 px, graisse 500, interligne 24 px,
+   à 10 px du haut du contenu). */
+.kvcp-vue > h2:first-child, .kvcp-vue > h3:first-child, .kvcp-vue > .kvcp-titre {
+  font-family: Metropolis, "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+  font-size: 22px; line-height: 24px; font-weight: 500; margin: 10px 0 0.6rem 0; }
+body { margin: 0; overflow: auto; }
+.kvcp-vue { padding: 0 1.2rem 1.2rem 1.2rem; }
+.kvcp-carte { padding: 0.6rem 0.9rem; }
+.kvcp-pleine { height: 100%; }
+.kvcp-nv { display: grid; grid-template-columns: max-content 1fr; column-gap: 1.2rem; row-gap: 0.3rem; }
+.kvcp-nv > .k { color: var(--cds-alias-typography-color-300, var(--cds-global-typography-color-300)); }
+.kvcp-actions { display: flex; gap: 0.3rem; flex-wrap: wrap; margin: 0.6rem 0; }
+.kvcp-journal { font-family: var(--cds-global-typography-monospace-font-family, monospace);
+  font-size: 0.55rem; max-height: 14rem; overflow: auto; white-space: pre-wrap; }
+.kvcp-progress { margin: 0.6rem 0; }
+.kvcp-mono { font-family: var(--cds-global-typography-monospace-font-family, monospace); word-break: break-all; }
+/* Fenêtres modales du vSphere Client (modal.open) : le cadre et le titre sont ceux du client ; corps défilant et
+   pied de boutons comme dans les dialogues natifs (classes Clarity modal-body / modal-footer). */
+.kvcp-modale { display: flex; flex-direction: column; height: 100vh; box-sizing: border-box; }
+.kvcp-modale > .modal-body { flex: 1 1 auto; overflow: auto; padding: 0 1.2rem 0.6rem 1.2rem; max-height: none; }
+.kvcp-modale > .modal-footer { flex: 0 0 auto; padding: 0.6rem 1.2rem; display: flex; justify-content: flex-end; gap: 0.3rem; }
+.kvcp-modale > .modal-footer .btn { margin: 0; }
+/* Assistant : mise en page de clr-wizard (stepnav à gauche, contenu, pied) à la hauteur du cadre modal. */
+.kvcp-wizard { height: 100vh; }
+.kvcp-wizard .modal-content-wrapper { display: flex; height: 100%; }
+.kvcp-wizard .modal-nav { flex: 0 0 13rem; overflow: auto; }
+.kvcp-wizard .modal-content { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; box-shadow: none; border-radius: 0; }
+.kvcp-wizard .modal-body-wrapper { flex: 1 1 auto; overflow: auto; }
+.kvcp-wizard .modal-body { max-height: none; overflow: visible; }
+.kvcp-wizard .clr-wizard-footer { flex: 0 0 auto; }
+
+.kvcp-cert + .kvcp-cert { margin-top: 0.5rem; }
+
+/* Assistant : surcharges du thème du vSphere Client 8.0.3 (valeurs relevées sur l'assistant natif « Nouvelle banque de
+   données », styles calculés, clair et sombre). Le client remplace l'étape active bleu clair de Clarity par une étape
+   inversée (fond foncé en clair, fond clair en sombre) et compose les titres en Metropolis. */
+.kvcp-wizard .modal-title, .kvcp-wizard .modal-title-text {
+  font-family: Metropolis, "Avenir Next", "Helvetica Neue", Arial, sans-serif; font-size: 20px; font-weight: 500; }
+.kvcp-wizard .clr-wizard-stepnav-item.active .clr-wizard-stepnav-link { background: rgb(33, 51, 59); color: #fff; }
+.kvcp-wizard .clr-wizard-stepnav-item.active .clr-wizard-stepnav-link-title { color: #fff; }
+.kvcp-wizard .clr-wizard-stepnav-item:not(.active) .clr-wizard-stepnav-link { color: rgb(79, 97, 105); }
+body[cds-theme=dark] .kvcp-wizard .modal-nav, body[cds-theme=dark] .kvcp-wizard .clr-wizard-stepnav-wrapper {
+  background: rgb(27, 42, 50); }
+body[cds-theme=dark] .kvcp-wizard .modal-content, body[cds-theme=dark] .kvcp-wizard .modal-body { color: rgb(172, 186, 195); }
+body[cds-theme=dark] .kvcp-wizard .modal-title, body[cds-theme=dark] .kvcp-wizard .modal-title-text {
+  font-size: 22px; font-weight: 200; color: rgb(234, 237, 240); }
+body[cds-theme=dark] .kvcp-wizard .clr-wizard-stepnav-item.active .clr-wizard-stepnav-link {
+  background: rgb(227, 234, 237); color: #000; }
+body[cds-theme=dark] .kvcp-wizard .clr-wizard-stepnav-item.active .clr-wizard-stepnav-link-title { color: #000; }
+body[cds-theme=dark] .kvcp-wizard .clr-wizard-stepnav-item:not(.active) .clr-wizard-stepnav-link { color: rgb(203, 212, 216); }
+
+/* Graphique de capacité (1.1.0) : couleurs des graphiques de performances du vSphere Client (bleu de série,
+   grille et axes discrets), variantes sombres. */
+.kvcp-graph { margin: 0.6rem 0 1rem 0; max-width: 60rem; }
+.kvcp-graph svg { width: 100%; height: 220px; display: block; }
+.kvcp-graph-grille line { stroke: rgb(220, 220, 220); stroke-width: 1; }
+.kvcp-graph-axe text { fill: rgb(86, 86, 86); font-size: 11px; font-family: Metropolis, "Avenir Next", "Helvetica Neue", Arial, sans-serif; }
+.kvcp-graph-surface { fill: rgba(0, 121, 184, 0.18); stroke: none; }
+.kvcp-graph-utilise { fill: none; stroke: rgb(0, 121, 184); stroke-width: 2; }
+.kvcp-graph-total { fill: none; stroke: rgb(98, 117, 128); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.kvcp-graph-legende { display: flex; gap: 1.5rem; flex-wrap: wrap; font-size: 0.55rem; margin-top: 0.3rem; }
+.kvcp-graph-legende i { display: inline-block; width: 0.9rem; height: 0.2rem; margin-right: 0.3rem; vertical-align: middle; }
+.kvcp-graph-legende i.u { background: rgb(0, 121, 184); }
+.kvcp-graph-legende i.t { border-top: 2px dashed rgb(98, 117, 128); height: 0; }
+.kvcp-graph-vide { font-style: italic; }
+body[cds-theme=dark] .kvcp-graph-grille line { stroke: rgb(73, 89, 98); }
+body[cds-theme=dark] .kvcp-graph-axe text { fill: rgb(172, 186, 195); }
+body[cds-theme=dark] .kvcp-graph-surface { fill: rgba(73, 175, 217, 0.22); }
+body[cds-theme=dark] .kvcp-graph-utilise { stroke: rgb(73, 175, 217); }
+body[cds-theme=dark] .kvcp-graph-legende i.u { background: rgb(73, 175, 217); }
+body[cds-theme=dark] .kvcp-graph-total { stroke: rgb(172, 186, 195); }
+body[cds-theme=dark] .kvcp-graph-legende i.t { border-top-color: rgb(172, 186, 195); }
+.kvcp-inline { margin-top: 0; }
+.kvcp-ok { margin-left: 0.6rem; }
+.kvcp-aide { font-size: 0.55rem; }
+
+/* page de l'appliance : choix du thème et de la langue dans l'en-tête (sombre dans les deux thèmes, comme Clarity) */
+.kvcp-prefs { display: flex; align-items: center; gap: 8px; height: 100%; padding: 0 12px; }
+.kvcp-prefs select { color-scheme: dark; background: transparent; color: #fff; border: 0; border-bottom: 1px solid rgba(255, 255, 255, .5);
+  font: inherit; font-size: 13px; padding: 2px 4px; cursor: pointer; }
+.kvcp-prefs select:focus { outline: 1px solid #fff; outline-offset: 2px; }
+.kvcp-prefs option { background: #1b2a32; color: #fff; }

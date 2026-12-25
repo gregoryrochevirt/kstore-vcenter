@@ -1,0 +1,15 @@
+[Unit]
+Description=kstore vCenter Plugin : propriétés OVF (réseau, compte admin, certificat, enregistrement dans vCenter)
+After=vmtoolsd.service systemd-networkd.service
+Wants=vmtoolsd.service
+Before=kstore-vcenter.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Environment=PYTHONPATH=/opt/kstore-vcenter/courant
+ExecStart=/usr/bin/python3 -m kvcp.premier
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

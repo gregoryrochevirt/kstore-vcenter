@@ -1,0 +1,8 @@
+[Unit]
+Description=kstore vCenter Plugin : demande de mise à jour déposée par l'interface
+
+[Path]
+PathExists=/var/lib/kstore-vcenter/maj/demande.json
+
+[Install]
+WantedBy=multi-user.target
