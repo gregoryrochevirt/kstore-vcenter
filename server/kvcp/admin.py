@@ -12,7 +12,7 @@ import time
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Request, Response
 
-from . import __version__, config, crypto, store, tlspin, vcregister
+from . import __version__, config, crypto, store, tlspin, vcattente, vcregister
 
 routeur = APIRouter(prefix='/admin/api')
 FICHIER = os.path.join(config.ETC, 'admin.json')
@@ -130,27 +130,85 @@ def etat(s: dict = Depends(session)):
     return {'version': __version__, 'adresse': r.get('adresse'), 'port': r.get('port'), 'empreinte': emp,
             'vcenters': store.q('SELECT guid, hote, nom, enregistre_le, version_plugin FROM vcenter'),
             'systemes': store.q('SELECT COUNT(*) AS n FROM systeme')[0]['n'],
-            'audit': store.q('SELECT t, acteur, action, objet, resultat FROM audit ORDER BY t DESC LIMIT 50')}
+            'audit': store.q('SELECT t, acteur, action, objet, resultat FROM audit ORDER BY t DESC LIMIT 50'),
+            'attente': vcattente.lire()}
+
+
+def _hote(body: dict) -> tuple[str, int]:
+    """Adresse du vCenter saisie → (hôte, port) ; https://, chemin et :port acceptés (vcattente.normaliser_hote)."""
+    try:
+        return vcattente.normaliser_hote(str(body.get('hote', '')))
+    except ValueError as e:
+        raise HTTPException(400, {'code': 'vcenter.adresse', 'message': str(e)}) from None
+
+
+def _http(e: Exception, compte: str = '') -> HTTPException:
+    """Erreur vCenter → réponse HTTP avec un détail structuré {code, message, …} (traduit par l'interface)."""
+    d = vcregister.detail_erreur(e, compte)
+    statut = {'vcenter.droits': 403, 'vcenter.injoignable': 502, 'vcenter.empreinte': 409}.get(d['code'], 400)
+    if isinstance(e, vcregister.ErreurEnregistrement) and str(e) == 'identifiants vCenter refusés':
+        d['code'], statut = 'vcenter.identifiants', 401
+    return HTTPException(statut, d)
 
 
 @routeur.post('/vcenter/sonder')
 def vcenter_sonder(body: dict = Body(...), s: dict = Depends(session)):
-    hote = str(body.get('hote', '')).strip()
+    hote, port = _hote(body)
     try:
-        emp, pem = tlspin.lire_certificat(hote, 443)
+        emp, pem = tlspin.lire_certificat(hote, port)
     except OSError as e:
-        raise HTTPException(502, f'{hote} injoignable : {e}') from None
-    return {'hote': hote, 'empreinte': emp, 'certificat': pem}
+        raise HTTPException(502, {'code': 'vcenter.injoignable', 'message': f'{hote}:{port} injoignable : {e}',
+                                  'cible': f'{hote}:{port}', 'raison': str(e)}) from None
+    return {'hote': hote, 'port': port, 'empreinte': emp, 'certificat': pem,
+            'details': vcattente.details_certificat(pem)}
 
 
 def _connecter(body: dict):
+    hote, port = _hote(body)
     try:
-        return vcregister.connecter(str(body.get('hote', '')).strip(), str(body.get('utilisateur', '')),
-                                    str(body.get('mot_de_passe', '')), str(body.get('empreinte', '')))
-    except vcregister.ErreurEnregistrement as e:
-        raise HTTPException(401, str(e)) from None
-    except Exception as e:  # noqa: BLE001 — empreinte refusée, réseau
-        raise HTTPException(502, f'connexion à vCenter impossible : {e}') from None
+        return vcregister.connecter(hote, str(body.get('utilisateur', '')), str(body.get('mot_de_passe', '')),
+                                    str(body.get('empreinte', '')), port)
+    except Exception as e:  # noqa: BLE001 — identifiants, droits, empreinte refusée, réseau
+        raise _http(e, str(body.get('utilisateur', ''))) from None
+
+
+# enregistrement préparé au déploiement de l'OVA (propriétés kvcp.vcenter*) : voir vcattente
+@routeur.get('/vcenter/attente')
+def attente_lire(s: dict = Depends(session)):
+    return {'attente': vcattente.lire()}
+
+
+@routeur.post('/vcenter/attente/relire')
+def attente_relire(s: dict = Depends(session)):
+    try:
+        return {'attente': vcattente.relire()}
+    except LookupError as e:
+        raise HTTPException(404, {'code': 'vcenter.attente', 'message': str(e)}) from None
+
+
+@routeur.post('/vcenter/attente/refuser')
+def attente_refuser(s: dict = Depends(session)):
+    try:
+        return {'attente': vcattente.refuser('admin@appliance')}
+    except LookupError as e:
+        raise HTTPException(404, {'code': 'vcenter.attente', 'message': str(e)}) from None
+
+
+@routeur.post('/vcenter/attente/confirmer')
+def attente_confirmer(body: dict = Body(...), s: dict = Depends(session)):
+    reg = config.reglages()
+    adresse = str(reg.get('adresse') or '').strip()
+    if not adresse:
+        raise HTTPException(400, {'code': 'vcenter.erreur', 'message': 'adresse de l\'appliance vue par vCenter requise'})
+    a = vcattente.lire()
+    try:
+        r = vcattente.confirmer(str(body.get('empreinte', '')), adresse, int(reg.get('port') or 443),
+                                'admin@appliance')
+    except LookupError as e:
+        raise HTTPException(404, {'code': 'vcenter.attente', 'message': str(e)}) from None
+    except Exception as e:  # noqa: BLE001
+        raise _http(e, (a or {}).get('utilisateur', '')) from None
+    return r
 
 
 @routeur.post('/vcenter/enregistrer')
@@ -159,12 +217,13 @@ def vcenter_enregistrer(body: dict = Body(...), s: dict = Depends(session)):
     port = int(body.get('port') or config.reglages().get('port') or 8443)
     if not adresse:
         raise HTTPException(400, 'adresse de l\'appliance vue par vCenter requise')
+    hote, port_vc = _hote(body)
     si = _connecter(body)
     try:
-        r = vcregister.enregistrer(si, adresse, port, 'admin@appliance', str(body.get('hote', '')).strip(),
-                                   str(body.get('empreinte', '')))
-    except vcregister.ErreurEnregistrement as e:
-        raise HTTPException(400, str(e)) from None
+        r = vcregister.enregistrer(si, adresse, port, 'admin@appliance', hote, str(body.get('empreinte', '')),
+                                   port_vc=port_vc, compte=str(body.get('utilisateur', '')))
+    except Exception as e:  # noqa: BLE001
+        raise _http(e, str(body.get('utilisateur', ''))) from None
     finally:
         from pyVim.connect import Disconnect
         Disconnect(si)
@@ -179,6 +238,8 @@ def vcenter_retirer(body: dict = Body(...), s: dict = Depends(session)):
     si = _connecter(body)
     try:
         return vcregister.desenregistrer(si, 'admin@appliance')
+    except Exception as e:  # noqa: BLE001
+        raise _http(e, str(body.get('utilisateur', ''))) from None
     finally:
         from pyVim.connect import Disconnect
         Disconnect(si)

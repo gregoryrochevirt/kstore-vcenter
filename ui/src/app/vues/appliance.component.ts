@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { I18nService } from '../services/i18n.service';
+import { I18nService, texteErreur } from '../services/i18n.service';
 import { SdkService } from '../services/sdk.service';
 
 /** Page d'administration de l'appliance (navigateur, hors vSphere Client) : compte admin, enregistrement du plugin
@@ -72,6 +72,48 @@ import { SdkService } from '../services/sdk.service';
         <span class="alert-text">{{ info }}</span>
       </div></div>
     </div>
+    <clr-modal [(clrModalOpen)]="modaleAttente" [clrModalClosable]="false" clrModalSize="lg" *ngIf="e.attente as a">
+      <h3 class="modal-title">{{ 'Enregistrer le plugin dans vCenter' | t }}</h3>
+      <div class="modal-body kvcp-attente">
+        <p>{{ 'Valeurs saisies au déploiement de l\\'OVA : vCenter {0}, compte {1}. Le mot de passe est conservé chiffré dans l\\'appliance : rien à ressaisir.' | t: a.hote + (a.port !== 443 ? ':' + a.port : ''): a.utilisateur }}</p>
+        <div class="alert alert-danger" role="alert" *ngIf="a.motif === 'differente'">
+          <div class="alert-items"><div class="alert-item static">
+            <div class="alert-icon-wrapper"><cds-icon class="alert-icon" shape="exclamation-circle"></cds-icon></div>
+            <span class="alert-text">{{ 'Enregistrement automatique refusé : l\\'empreinte fournie au déploiement ({0}) ne correspond pas au certificat présenté par vCenter. Vérifiez ce certificat avant de lui faire confiance.' | t: a.empreinte_fournie }}</span>
+          </div></div>
+        </div>
+        <div class="alert alert-warning" role="alert" *ngIf="a.erreur">
+          <div class="alert-items"><div class="alert-item static">
+            <div class="alert-icon-wrapper"><cds-icon class="alert-icon" shape="exclamation-triangle"></cds-icon></div>
+            <span class="alert-text">{{ texte(a.erreur) }}</span>
+          </div></div>
+        </div>
+        <div class="alert alert-danger" role="alert" *ngIf="erreurAttente">
+          <div class="alert-items"><div class="alert-item static">
+            <div class="alert-icon-wrapper"><cds-icon class="alert-icon" shape="exclamation-circle"></cds-icon></div>
+            <span class="alert-text">{{ erreurAttente }}</span>
+          </div></div>
+        </div>
+        <ng-container *ngIf="a.certificat as c; else sansCert">
+          <h4>{{ 'Certificat présenté par {0}' | t: a.hote }}</h4>
+          <div class="kvcp-nv">
+            <span class="k">{{ 'Empreinte SHA-256' | t }}</span><span class="kvcp-mono kvcp-empreinte">{{ c.empreinte }}</span>
+            <span class="k">{{ 'Sujet' | t }}</span><span class="kvcp-mono">{{ c.sujet }}</span>
+            <span class="k">{{ 'Émetteur' | t }}</span><span class="kvcp-mono">{{ c.emetteur }}<span *ngIf="c.autosigne"> ({{ 'autosigné' | t }})</span></span>
+            <span class="k">{{ 'Valide du' | t }}</span><span>{{ date(c.debut) }}</span>
+            <span class="k">{{ 'Valide jusqu\\'au' | t }}</span><span>{{ date(c.fin) }} <span class="label label-danger" *ngIf="!c.valide">{{ 'hors validité' | t }}</span></span>
+            <span class="k">{{ 'Noms' | t }}</span><span class="kvcp-mono">{{ c.noms.join(', ') || '—' }}</span>
+          </div>
+          <p class="kvcp-question"><b>{{ 'Faire confiance à ce certificat et enregistrer le plugin :' | t }}</b></p>
+        </ng-container>
+        <ng-template #sansCert><p>{{ 'Le certificat du vCenter n\\'a pas pu être lu.' | t }}</p></ng-template>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-link" (click)="relireAttente()" [disabled]="occupe">{{ 'Relire le certificat' | t }}</button>
+        <button type="button" class="btn btn-outline" (click)="refuserAttente()" [disabled]="occupe">{{ 'Non' | t }}</button>
+        <button type="button" class="btn btn-primary" (click)="confirmerAttente()" [disabled]="occupe || !a.certificat">{{ occupe ? ('Enregistrement…' | t) : ('Oui' | t) }}</button>
+      </div>
+    </clr-modal>
     <clr-tabs>
       <clr-tab>
         <button clrTabLink>{{ 'Appliance' | t }}</button>
@@ -100,6 +142,13 @@ import { SdkService } from '../services/sdk.service';
       <clr-tab>
         <button clrTabLink>vCenter</button>
         <clr-tab-content *clrIfActive>
+          <div class="alert alert-info" role="alert" *ngIf="e.attente as a">
+            <div class="alert-items"><div class="alert-item static">
+              <div class="alert-icon-wrapper"><cds-icon class="alert-icon" shape="info-circle"></cds-icon></div>
+              <span class="alert-text">{{ 'Enregistrement préparé au déploiement de l\\'OVA, en attente de confirmation : vCenter {0}, compte {1}.' | t: a.hote: a.utilisateur }}</span>
+              <div class="alert-actions"><button class="btn alert-action" (click)="modaleAttente = true; erreurAttente = ''">{{ 'Voir le certificat' | t }}</button></div>
+            </div></div>
+          </div>
           <clr-datagrid>
             <clr-dg-column>vCenter</clr-dg-column>
             <clr-dg-column>{{ 'Version' | t }}</clr-dg-column>
@@ -120,11 +169,13 @@ import { SdkService } from '../services/sdk.service';
             <clr-input-container>
               <label>{{ 'Adresse du vCenter' | t }}</label>
               <input clrInput [(ngModel)]="v.hote" name="hote" (change)="v.empreinte = ''; certVc = null" required />
+              <clr-control-helper>{{ 'Nom DNS ou IP du vCenter, ex. vcenter.exemple.local (https:// accepté)' | t }}</clr-control-helper>
             </clr-input-container>
             <div class="clr-form-control clr-row" *ngIf="certVc">
               <label class="clr-control-label clr-col-12 clr-col-md-2">{{ 'Certificat du vCenter' | t }}</label>
               <div class="clr-control-container clr-col-md-10">
                 <span class="kvcp-mono">{{ certVc.empreinte }}</span>
+                <div class="kvcp-cert-details" *ngIf="certVc.details as c">{{ 'Sujet' | t }} : {{ c.sujet }} — {{ 'Émetteur' | t }} : {{ c.emetteur }} — {{ 'Valide jusqu\\'au' | t }} {{ date(c.fin) }}</div>
                 <clr-checkbox-wrapper>
                   <input type="checkbox" clrCheckbox [(ngModel)]="confiance" name="confiance" />
                   <label>{{ 'J\\'ai vérifié cette empreinte : faire confiance à ce certificat' | t }}</label>
@@ -231,6 +282,10 @@ export class ApplianceComponent implements OnInit {
   certVc: any = null;
   confiance = false;
   resultatVc: any = null;
+  /** Fenêtre « Faire confiance à ce certificat et enregistrer le plugin : Oui / Non » (enregistrement préparé au
+   *  déploiement de l'OVA, voir server/kvcp/vcattente.py), ouverte dès la connexion. */
+  modaleAttente = false;
+  erreurAttente = '';
   maj: any = null;
   fichier: File | null = null;
   sha = '';
@@ -260,7 +315,12 @@ export class ApplianceComponent implements OnInit {
       body: corps === undefined ? undefined : JSON.stringify(corps),
     });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) { throw new Error(j.detail || ('HTTP ' + r.status)); }
+    if (!r.ok) {
+      const d = j.detail && typeof j.detail === 'object' ? j.detail : j;
+      const err: any = new Error(texteErreur(this.i18n, d, (typeof j.detail === 'string' && j.detail) || ('HTTP ' + r.status)));
+      err.donnees = d;
+      throw err;
+    }
     return j;
   }
 
@@ -273,19 +333,52 @@ export class ApplianceComponent implements OnInit {
   async ngOnInit() {
     fetch(new URL('../../health', document.baseURI).toString()).then(r => r.json())
       .then(j => this.version = j.version || '').catch(() => { /* version affichée « — » */ });
-    try { this.csrf = (await this.appel('GET', '/session')).csrf; await this.charger(); } catch { this.csrf = ''; }
+    try { this.csrf = (await this.appel('GET', '/session')).csrf; await this.charger(true); } catch { this.csrf = ''; }
   }
 
-  async charger() {
+  async charger(ouvrirAttente = false) {
     this.e = await this.appel('GET', '/etat');
     if (!this.v.adresse) { this.v.adresse = this.e.adresse || location.hostname; }
+    if (ouvrirAttente && this.e.attente && this.e.attente.decision !== 'non') { this.modaleAttente = true; }
+    if (!this.e.attente) { this.modaleAttente = false; }
+  }
+
+  texte(d: any): string { return texteErreur(this.i18n, d, d?.message || ''); }
+
+  private async attente(fn: () => Promise<any>) {
+    this.occupe = true; this.erreurAttente = '';
+    try { await fn(); } catch (e: any) { this.erreurAttente = e.message; await this.charger().catch(() => {}); }
+    this.occupe = false;
+  }
+
+  confirmerAttente() {
+    this.attente(async () => {
+      const a = this.e.attente;
+      this.resultatVc = await this.appel('POST', '/vcenter/attente/confirmer', { empreinte: a.certificat.empreinte });
+      this.modaleAttente = false;
+      await this.charger();
+      this.info = this.i18n.t('Plugin {0} dans {1} : recharger le vSphere Client (menu ☰ > kstore).',
+        this.i18n.t(this.resultatVc.action === 'mis à jour' ? 'mis à jour' : 'enregistré'), a.hote);
+    });
+  }
+
+  refuserAttente() {
+    this.attente(async () => {
+      await this.appel('POST', '/vcenter/attente/refuser', {});
+      this.modaleAttente = false;
+      await this.charger();
+    });
+  }
+
+  relireAttente() {
+    this.attente(async () => { await this.appel('POST', '/vcenter/attente/relire', {}); await this.charger(); });
   }
 
   connexion() {
     this.faire(async () => {
       this.csrf = (await this.appel('POST', '/login', { mot_de_passe: this.mdp })).csrf;
       this.mdp = '';
-      await this.charger();
+      await this.charger(true);
     });
   }
 

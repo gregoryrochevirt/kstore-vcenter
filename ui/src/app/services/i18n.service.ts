@@ -51,3 +51,36 @@ export class DateVcPipe implements PipeTransform {
     return isNaN(ms) ? String(v) : this.sdk.formaterDate(ms);
   }
 }
+
+/** Erreurs structurées renvoyées par l'appliance ({ code, … }) → texte dans la langue de l'interface ; sans code
+ *  connu : message du serveur, sinon `defaut`. */
+export function texteErreur(i18n: I18nService, d: any, defaut: string): string {
+  if (!d || typeof d !== 'object') { return defaut; }
+  const liste = (x: any) => (Array.isArray(x) ? x : []).join(', ');
+  switch (d.code) {
+    case 'kstore.version':
+      return i18n.t('kstore {0} trop ancien : le plugin exige kstore {1} ou suivante. Mettre à jour kstore (page Mises à jour) puis réessayer.', d.version, d.minimum);
+    case 'kstore.jeton':
+      return i18n.t('kstore refuse le jeton ({0}) : vérifier qu\'il s\'agit d\'un jeton d\'API de rôle vsphere, valide, créé sur ce nœud.', d.statut);
+    case 'kstore.api_absente':
+      return i18n.t('kstore {0} n\'a pas l\'API vSphere (404) : le plugin exige kstore 1.7.2 ou suivante.', d.version);
+    case 'kstore.jetons_nombre':
+      return i18n.t('{0} adresse(s) et {1} jeton(s) : il faut un jeton par adresse. Cluster HA : les adresses de management des deux nœuds (ex. 192.0.2.11,192.0.2.12) et un jeton par nœud, créé sur chaque nœud, séparés par une virgule et dans le même ordre que les adresses (ex. jeton-01a,jeton-01b).', d.adresses, d.jetons);
+    case 'kstore.jeton_invalide':
+      return i18n.t('Jeton d\'API kstore invalide.');
+    case 'kstore.noeud_ha':
+      return i18n.t('{0} est un nœud du cluster HA {1} : ajouter le cluster par les adresses de management de ses deux nœuds (ex. 192.0.2.11,192.0.2.12), avec un jeton par nœud dans le même ordre (ex. jeton-01a,jeton-01b) ; un jeton kstore ne vaut que sur son nœud.', d.adresse, d.cluster);
+    case 'vcenter.droits':
+      return i18n.t('Le compte vCenter « {0} » n\'a pas le privilège {1}. Il lui faut le rôle Administrateur, ou un rôle avec les privilèges {2}, attribué à la racine du vCenter avec « Propager vers les enfants ».',
+        d.compte || '?', liste(d.privileges) || '?', liste(d.requis));
+    case 'vcenter.identifiants':
+      return i18n.t('Identifiants vCenter refusés.');
+    case 'vcenter.injoignable':
+      return i18n.t('{0} injoignable : {1}', d.cible || 'vCenter', d.raison || '');
+    case 'vcenter.empreinte':
+      return i18n.t('Le certificat présenté par vCenter a changé ({0}) : relire le certificat.', d.empreinte || '?');
+    case 'vcenter.adresse':
+      return i18n.t('Adresse du vCenter invalide : nom DNS ou IP, port facultatif (https:// accepté).');
+  }
+  return d.message || (typeof d.detail === 'string' ? d.detail : '') || defaut;
+}

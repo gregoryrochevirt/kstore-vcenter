@@ -132,3 +132,9 @@ body[cds-theme=dark] .kvcp-proto.icmp { border-color: rgb(172, 186, 195); color:
   color: var(--cds-alias-typography-color-300, var(--cds-global-typography-color-300)); }
 body[cds-theme=dark] .kvcp-apropos-slogan { border-left-color: rgb(73, 175, 217); }
 .kvcp-liens-libres { display: flex; justify-content: space-between; margin-top: 0.9rem; }
+/* page d'administration : fenêtre de confiance du certificat du vCenter (enregistrement préparé au déploiement) */
+.kvcp-attente .kvcp-nv { margin: 0.6rem 0; }
+.kvcp-attente .kvcp-empreinte { font-weight: 600; }
+.kvcp-attente .kvcp-question { margin-top: 0.9rem; }
+.kvcp-cert-details { margin-top: 0.2rem; font-size: 0.55rem;
+  color: var(--cds-alias-typography-color-300, var(--cds-global-typography-color-300)); word-break: break-word; }

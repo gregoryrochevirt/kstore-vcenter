@@ -6,47 +6,81 @@ import argparse
 import os
 from xml.sax.saxutils import escape
 
-PROPS = [  # clé, type, qualificatifs, mot de passe, libellé, description, catégorie
+PROPS = [  # clé, type, qualificatifs, mot de passe, libellé, description, catégorie, libellé EN, description EN, cat. EN
     ('kvcp.hostname', 'string', 'MaxLen(253)', False, 'Nom d\'hôte',
-     'Nom d\'hôte (FQDN conseillé) ; il figure aussi dans le certificat du serveur.', 'Réseau'),
+     'Nom d\'hôte (FQDN conseillé) ; il figure aussi dans le certificat du serveur.', 'Réseau',
+     'Host name', 'Host name (FQDN recommended); it is also included in the server certificate.', 'Network'),
     ('kvcp.ip', 'string', 'MaxLen(43)', False, 'Adresse IPv4 / préfixe',
-     'Exemple : 10.0.10.20/24. Vide : DHCP.', 'Réseau'),
-    ('kvcp.gateway', 'string', 'MaxLen(39)', False, 'Passerelle', 'Passerelle par défaut (adresse statique).', 'Réseau'),
-    ('kvcp.dns', 'string', 'MaxLen(255)', False, 'Serveurs DNS', 'Adresses séparées par des virgules.', 'Réseau'),
-    ('kvcp.domain', 'string', 'MaxLen(253)', False, 'Domaine de recherche', 'Domaine DNS de recherche.', 'Réseau'),
-    ('kvcp.ntp', 'string', 'MaxLen(255)', False, 'Serveurs NTP', 'Noms ou adresses séparés par des virgules.', 'Réseau'),
+     'Exemple : 10.0.10.20/24. Vide : DHCP.', 'Réseau',
+     'IPv4 address / prefix', 'Example: 10.0.10.20/24. Empty: DHCP.', 'Network'),
+    ('kvcp.gateway', 'string', 'MaxLen(39)', False, 'Passerelle', 'Passerelle par défaut (adresse statique).', 'Réseau',
+     'Gateway', 'Default gateway (static address).', 'Network'),
+    ('kvcp.dns', 'string', 'MaxLen(255)', False, 'Serveurs DNS', 'Adresses séparées par des virgules.', 'Réseau',
+     'DNS servers', 'Comma-separated addresses.', 'Network'),
+    ('kvcp.domain', 'string', 'MaxLen(253)', False, 'Domaine de recherche', 'Domaine DNS de recherche.', 'Réseau',
+     'Search domain', 'DNS search domain.', 'Network'),
+    ('kvcp.ntp', 'string', 'MaxLen(255)', False, 'Serveurs NTP', 'Noms ou adresses séparés par des virgules.', 'Réseau',
+     'NTP servers', 'Comma-separated names or addresses.', 'Network'),
     ('kvcp.admin_password', 'password', 'MinLen(12)', True, 'Mot de passe du compte admin',
-     'Compte « admin » de la page d\'administration https://<adresse>/ (12 caractères minimum).', 'Appliance'),
+     'Compte « admin » de la page d\'administration https://<adresse>/ (12 caractères minimum).', 'Appliance',
+     'admin account password',
+     '"admin" account of the administration page https://<address>/ (at least 12 characters).', 'Appliance'),
     ('kvcp.vcenter', 'string', 'MaxLen(253)', False, 'vCenter (facultatif)',
-     'Adresse du vCenter où enregistrer le plugin au premier démarrage. Vide : enregistrement depuis la page '
-     'd\'administration.', 'Enregistrement dans vCenter'),
-    ('kvcp.vcenter_thumbprint', 'string', 'MaxLen(95)', False, 'Empreinte SHA-256 du certificat de vCenter',
-     'Format AA:BB:… (64 chiffres hexadécimaux). Obligatoire pour l\'enregistrement automatique.',
-     'Enregistrement dans vCenter'),
+     'Nom DNS ou IP du vCenter où enregistrer le plugin, ex. vcenter.exemple.local (https:// accepté). Vide : '
+     'enregistrement depuis la page d\'administration.', 'Enregistrement dans vCenter',
+     'vCenter (optional)',
+     'DNS name or IP of the vCenter where the plug-in is registered, e.g. vcenter.example.local (https:// '
+     'accepted). Empty: registration from the administration page.', 'vCenter registration'),
+    ('kvcp.vcenter_thumbprint', 'string', 'MaxLen(95)', False, 'Empreinte SHA-256 du certificat de vCenter (facultatif)',
+     'Format AA:BB:… (64 chiffres hexadécimaux). Fournie et identique : enregistrement automatique au premier '
+     'démarrage. Vide : la page d\'administration affiche le certificat du vCenter dès la connexion et demande '
+     'confirmation (Oui / Non), sans rien ressaisir.', 'Enregistrement dans vCenter',
+     'vCenter certificate SHA-256 thumbprint (optional)',
+     'Format AA:BB:… (64 hexadecimal digits). Provided and matching: automatic registration at first boot. Empty: '
+     'the administration page shows the vCenter certificate right after sign-in and asks for confirmation '
+     '(Yes / No), with nothing to type again.', 'vCenter registration'),
     ('kvcp.vcenter_user', 'string', 'MaxLen(255)', False, 'Compte vCenter',
-     'Compte autorisé à enregistrer une extension (Extension.Register).', 'Enregistrement dans vCenter'),
+     'Compte autorisé à enregistrer une extension : rôle Administrateur, ou privilèges Extension.Register, '
+     'Extension.Update et Extension.Unregister, à la racine du vCenter, propagés.', 'Enregistrement dans vCenter',
+     'vCenter account',
+     'Account allowed to register an extension: Administrator role, or the Extension.Register, Extension.Update '
+     'and Extension.Unregister privileges, on the vCenter root, propagated.', 'vCenter registration'),
     ('kvcp.vcenter_password', 'password', 'MaxLen(255)', True, 'Mot de passe du compte vCenter',
-     'Utilisé une seule fois ; il reste lisible dans les propriétés vApp de la VM : préférez l\'enregistrement '
-     'depuis la page d\'administration, ou changez ce mot de passe ensuite.', 'Enregistrement dans vCenter'),
+     'Conservé chiffré dans l\'appliance jusqu\'à l\'enregistrement ; il reste lisible dans les propriétés vApp de '
+     'la VM : changez ce mot de passe ensuite, ou laissez vide et enregistrez depuis la page d\'administration.',
+     'Enregistrement dans vCenter',
+     'vCenter account password',
+     'Kept encrypted in the appliance until registration; it remains readable in the vApp properties of the VM: '
+     'change this password afterwards, or leave it empty and register from the administration page.',
+     'vCenter registration'),
 ]
+
+
+def _msg(identifiant: str, texte: str) -> str:
+    return f' ovf:msgid="{identifiant}">{escape(texte)}'
 
 
 def ovf(v: str, vmdk: str, taille: int, cap: int) -> str:
     props = []
+    en = []
     cat = None
-    for cle, typ, qual, mdp, lib, desc, c in PROPS:
+    for i, (cle, typ, qual, mdp, lib, desc, c, lib_en, desc_en, c_en) in enumerate(PROPS):
         if c != cat:
-            props.append(f'      <Category>{escape(c)}</Category>')
+            props.append(f'      <Category ovf:msgid="cat.{i}">{escape(c)}</Category>')
+            en.append(f'    <Msg ovf:msgid="cat.{i}">{escape(c_en)}</Msg>')
             cat = c
-        t = 'string'
         q = f' ovf:qualifiers="{qual}"' if qual else ''
         pw = ' ovf:password="true"' if mdp else ''
-        props.append(f'      <Property ovf:key="{cle}" ovf:type="{t}" ovf:userConfigurable="true" ovf:value=""{q}{pw}>\n'
-                     f'        <Label>{escape(lib)}</Label>\n        <Description>{escape(desc)}</Description>\n'
+        props.append(f'      <Property ovf:key="{cle}" ovf:type="string" ovf:userConfigurable="true" ovf:value=""{q}{pw}>\n'
+                     f'        <Label{_msg(cle + ".label", lib)}</Label>\n'
+                     f'        <Description{_msg(cle + ".description", desc)}</Description>\n'
                      '      </Property>')
+        en.append(f'    <Msg ovf:msgid="{cle}.label">{escape(lib_en)}</Msg>')
+        en.append(f'    <Msg ovf:msgid="{cle}.description">{escape(desc_en)}</Msg>')
+    chaines = '\n'.join(en)
     p = '\n'.join(props)
     return f'''<?xml version="1.0" encoding="UTF-8"?>
-<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1"
+<Envelope xml:lang="fr-FR" xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1"
  xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData"
  xmlns:vssd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_VirtualSystemSettingData"
  xmlns:vmw="http://www.vmware.com/schema/ovf" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
@@ -97,6 +131,9 @@ def ovf(v: str, vmdk: str, taille: int, cap: int) -> str:
       <vmw:Config ovf:required="false" vmw:key="tools.syncTimeWithHost" vmw:value="false"/>
     </VirtualHardwareSection>
   </VirtualSystem>
+  <Strings xml:lang="en-US">
+{chaines}
+  </Strings>
 </Envelope>
 '''
 

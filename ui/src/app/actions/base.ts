@@ -1,5 +1,5 @@
 import { ApiService } from '../services/api.service';
-import { I18nService } from '../services/i18n.service';
+import { I18nService, texteErreur } from '../services/i18n.service';
 import { SdkService } from '../services/sdk.service';
 
 /** Socle des dialogues : erreurs, opération lancée, fermeture par le SDK. */
@@ -23,7 +23,7 @@ export abstract class Dialogue {
       const r = await this.api.post(chemin, corps);
       this.operation = r.operation;
     } catch (e: any) {
-      this.erreur = e.message;
+      this.erreur = texteErreur(this.i18n, e.donnees, e.message);
       if (e.donnees?.vms?.length) { this.erreur += ' : ' + e.donnees.vms.join(', '); }
     }
     this.occupe = false;

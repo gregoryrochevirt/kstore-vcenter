@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ApiService } from '../services/api.service';
-import { I18nService } from '../services/i18n.service';
+import { I18nService, texteErreur } from '../services/i18n.service';
 import { SdkService } from '../services/sdk.service';
 import { Dialogue } from './base';
 
@@ -23,7 +23,7 @@ import { Dialogue } from './base';
         <clr-input-container>
           <label>{{ 'Adresse du kstore' | t }}</label>
           <input clrInput [(ngModel)]="adresse" name="adresse" required (input)="cert = null" placeholder="10.0.0.10" />
-          <clr-control-helper>{{ 'Adresse IP ou nom ; cluster HA : les adresses de management des deux nœuds, séparées par une virgule' | t }}</clr-control-helper>
+          <clr-control-helper>{{ 'Adresse IP ou nom DNS du kstore.' | t }}<br />{{ 'Cluster HA : les adresses de management des deux nœuds, séparées par une virgule (ex. 192.0.2.11,192.0.2.12)' | t }}</clr-control-helper>
         </clr-input-container>
         <clr-input-container>
           <label>{{ 'Port' | t }}</label>
@@ -48,7 +48,7 @@ import { Dialogue } from './base';
       <clr-password-container *ngIf="modif || cert">
         <label>{{ 'Jeton d\\'API' | t }}</label>
         <input clrPassword [(ngModel)]="jeton" name="jeton" required placeholder="ks_..." />
-        <clr-control-helper>{{ 'Cluster HA : un jeton créé sur chaque nœud, séparés par une virgule, dans l\\'ordre des adresses' | t }}</clr-control-helper>
+        <clr-control-helper>{{ 'Cluster HA : un jeton par nœud, créé sur chaque nœud, séparés par une virgule et dans le même ordre que les adresses (ex. jeton-01a,jeton-01b)' | t }}</clr-control-helper>
       </clr-password-container>
     </form>
   </div>
@@ -76,7 +76,7 @@ export class AjoutSystemeComponent extends Dialogue {
   async sonder() {
     this.occupe = true; this.erreur = '';
     try { this.cert = await this.api.post('/systemes/sonder', { adresse: this.adresse, port: this.port }); this.confiance = false; }
-    catch (e: any) { this.erreur = e.message; }
+    catch (e: any) { this.erreur = texteErreur(this.i18n, e.donnees, e.message); }
     this.occupe = false;
   }
 
@@ -89,7 +89,7 @@ export class AjoutSystemeComponent extends Dialogue {
         await this.api.post('/systemes', { adresse: this.adresse, port: this.port, jeton: this.jeton, empreinte: this.cert.empreinte });
       }
       this.sdk.fermer({ ok: true });
-    } catch (e: any) { this.erreur = e.message; }
+    } catch (e: any) { this.erreur = texteErreur(this.i18n, e.donnees, e.message); }
     this.occupe = false;
   }
 }

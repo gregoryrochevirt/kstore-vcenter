@@ -74,14 +74,20 @@ Summary — details in [docs/installation.md](docs/installation.md) (French):
 1. Download `kstore-vcenter-<version>.ova` and `SHA256SUMS` from the
    [latest release](https://github.com/gregoryrochevirt/kstore-vcenter/releases/latest) and check them
    (`sha256sum -c SHA256SUMS --ignore-missing`).
-2. Deploy the OVA (vSphere Client > *Deploy OVF Template*), fill in the network, the `admin` password and,
-   optionally, the vCenter address and a registration account.
-3. Open `https://<appliance>/`, sign in as `admin`, **vCenter** tab: read the vCenter certificate, check its
-   fingerprint, register.
+2. Deploy the OVA (vSphere Client > *Deploy OVF Template*; the OVA is signed, its publisher certificate is
+   self-signed and shown as not trusted, which is expected), fill in the network, the `admin` password and,
+   optionally, the vCenter address and a registration account (Administrator role on the vCenter root, or the
+   `Extension.Register`, `Extension.Update`, `Extension.Unregister` privileges).
+3. Open `https://<appliance>/`, sign in as `admin`. With the vCenter and account entered at deployment, the page
+   immediately shows the vCenter certificate and asks "Trust this certificate and register the plug-in: Yes / No";
+   Yes registers with nothing to type again (if the thumbprint provided at deployment matches, registration is
+   already done). Otherwise, **vCenter** tab: read the vCenter certificate, check its fingerprint, register.
 4. Reload the vSphere Client: menu ☰ > **kstore**.
 
 On each kstore system, create an API token with the **vsphere** role (*Access & security > API tokens*; one per node
-for an HA cluster) and add the system in the plugin. Systems deployed by the plugin wizards are added automatically.
+for an HA cluster) and add the system in the plugin. HA cluster: the management addresses of both nodes separated
+by a comma (e.g. `192.0.2.11,192.0.2.12`) and one token per node in the same order (e.g. `token-01a,token-01b`).
+Systems deployed by the plugin wizards are added automatically.
 
 Update: administration page, **Update** tab (latest published version, or a `.kvcp` file with its `SHA256SUMS`
 line for networks without Internet access).
@@ -105,7 +111,10 @@ replies); it has no SSH server.
 - Authentication through the session of the vSphere Client user (*clone ticket*): every action runs in vCenter
   **with that user's privileges**; three plugin privileges (group *kstore vCenter Plugin*) control adding systems,
   provisioning and deployment.
-- kstore API tokens and deployment secrets encrypted at rest (AES-256-GCM, local key 0600).
+- kstore API tokens, deployment secrets and the vCenter password entered at OVA deployment (until confirmation)
+  encrypted at rest (AES-256-GCM, local key 0600).
+- Signed OVA: SHA-256 manifest signed (RSA / SHA-256) with the publisher certificate in the `.cert` file; signing key
+  kept outside the repository (`appliance/creer-cle-signature.sh`).
 - TLS to kstore, vCenter and the BMCs is verified against a SHA-256 fingerprint pinned when the object is added;
   BMC credentials are encrypted like the tokens. The ISO of a physical server is served at an address carrying a
   random token (256 bits) that is revoked at the end of the operation.
@@ -115,7 +124,8 @@ replies); it has no SSH server.
 ## Build
 
 ```
-appliance/build-ova.sh <version>     # → dist/kstore-vcenter-<version>.ova, .kvcp, SHA256SUMS
+appliance/creer-cle-signature.sh     # once: OVA signing key, ~/.local/share/kstore-vcenter-signing/
+appliance/build-ova.sh <version>     # → dist/kstore-vcenter-<version>.ova (signed), .kvcp, SHA256SUMS
 ```
 
 No root needed (mmdebstrap in *unshare* mode). Required packages: `mmdebstrap uidmap e2fsprogs fdisk mtools

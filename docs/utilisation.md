@@ -13,8 +13,11 @@ Menu ☰ > **kstore**.
 - **Ajouter...** : adresse du kstore (adresse de management ; pour un cluster HA, les
   adresses de management des deux nœuds séparées par une virgule) et jeton d'API de rôle « vSphere (stockage) ». Les comptes et les jetons de kstore sont
   propres à chaque nœud : un cluster HA s'ajoute par les adresses de management de ses deux nœuds, avec un jeton créé
-  sur chacun (séparés par une virgule, dans l'ordre des adresses). Ajouter un seul nœud d'un cluster est refusé : après
-  une bascule, l'autre nœud refuserait le jeton. L'assistant affiche le certificat présenté par le kstore (sujet, noms,
+  sur chacun (séparés par une virgule, dans l'ordre des adresses). Exemple : adresse `192.0.2.11,192.0.2.12`, jeton
+  `jeton-01a,jeton-01b` (jeton du nœud 01a d'abord). L'aide sous les champs **Adresse du kstore** et **Jeton d'API**
+  le rappelle. Il faut autant de jetons que d'adresses (un pour une adresse, deux pour un cluster) : sinon l'ajout est
+  refusé avec le nombre d'adresses et de jetons reçus et cet exemple. Ajouter un seul nœud d'un cluster est refusé
+  (même exemple) : après une bascule, l'autre nœud refuserait le jeton. L'assistant affiche le certificat présenté par le kstore (sujet, noms,
   expiration, empreinte SHA-256) : vérifier l'empreinte avant de confirmer. Elle est épinglée : toute connexion
   ultérieure qui présente un autre certificat est refusée.
 - Pour un **cluster HA**, les empreintes des deux nœuds sont enregistrées (le certificat est commun aux deux nœuds

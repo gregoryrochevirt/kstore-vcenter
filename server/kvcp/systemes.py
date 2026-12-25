@@ -44,19 +44,61 @@ def valider_adresse(adresse: str, port: int) -> tuple[str, int]:
 
 
 JETON = re.compile(r'[A-Za-z0-9_.-]{20,200}')
+KSTORE_MINIMUM = (1, 7, 2)                      # API /api/v1/vsphere et jeton de rôle « vsphere »
+
+
+def _version(v: str) -> tuple[int, int, int] | None:
+    m = re.match(r'\s*v?(\d+)\.(\d+)(?:\.(\d+))?', str(v or ''))
+    return (int(m.group(1)), int(m.group(2)), int(m.group(3) or 0)) if m else None
+
+
+def controler_version(k: Kstore, adresse: str) -> str | None:
+    """Version lue sur /api/health (publique) avant tout appel à l'API vSphere : un kstore antérieur à 1.7.2 n'a pas
+    cette API (404) ; il est refusé avec un message qui dit quoi faire. Santé illisible : None (l'appel à l'API
+    vSphere qui suit donne alors l'erreur)."""
+    try:
+        v = (k.sante() or {}).get('version')
+    except (ErreurKstore, ValueError):
+        return None
+    t = _version(v)
+    if t and t < KSTORE_MINIMUM:
+        mini = '.'.join(map(str, KSTORE_MINIMUM))
+        raise ErreurSysteme(400, f'kstore {v} trop ancien ({adresse}) : le plugin exige kstore {mini} ou suivante. '
+                                 'Mettre à jour kstore (page Mises à jour) puis réessayer.',
+                            {'code': 'kstore.version', 'version': str(v), 'minimum': mini, 'adresse': adresse})
+    return str(v) if v else None
+
+
+def erreur_api(e: ErreurKstore, adresse: str, version: str | None) -> ErreurSysteme:
+    """Réponse d'erreur de l'API vSphere de kstore → message qui distingue jeton refusé (401 / 403) et API absente
+    (404)."""
+    if e.statut in (401, 403):
+        return ErreurSysteme(400, f'kstore ({adresse}) refuse le jeton ({e.statut} : {e.detail}) : vérifier qu\'il '
+                                  's\'agit d\'un jeton d\'API de rôle vsphere, valide, créé sur ce nœud.',
+                             {'code': 'kstore.jeton', 'statut': e.statut, 'adresse': adresse})
+    if e.statut == 404:
+        return ErreurSysteme(502, f'kstore {version or "?"} ({adresse}) n\'a pas l\'API vSphere (/api/v1/vsphere : '
+                                  '404) : le plugin exige kstore 1.7.2 ou suivante.',
+                             {'code': 'kstore.api_absente', 'version': version or '?', 'adresse': adresse})
+    return ErreurSysteme(502, f'kstore ({adresse}) : erreur {e.statut} : {e.detail}',
+                         {'code': 'kstore.erreur', 'statut': e.statut, 'adresse': adresse})
+
+
+EXEMPLE_HA = ('adresses : 192.0.2.11,192.0.2.12 ; jetons : jeton-01a,jeton-01b (un jeton créé sur chaque nœud, '
+              'séparés par une virgule, dans le même ordre que les adresses)')
 
 
 def valider_jetons(jeton: str, adresse: str) -> str:
-    """Un jeton, ou un jeton par adresse (cluster HA : les jetons kstore sont propres à chaque nœud)."""
+    """Un jeton par adresse : une adresse → un jeton ; cluster HA (n adresses) → n jetons, dans l'ordre des adresses
+    (les jetons kstore sont propres à chaque nœud : un même jeton serait refusé par l'autre nœud)."""
     jetons = [j.strip() for j in (jeton or '').split(',') if j.strip()]
     n = len(adresse.split(','))
     if not jetons or not all(JETON.fullmatch(j) for j in jetons):
-        raise ErreurSysteme(400, 'jeton d\'API kstore invalide')
-    if n > 1 and len(jetons) != n:
-        raise ErreurSysteme(400, f'{n} adresses : un jeton d\'API par nœud attendu ({n} jetons séparés par des '
-                                 'virgules, dans l\'ordre des adresses ; un jeton kstore ne vaut que sur son nœud)')
-    if n == 1 and len(jetons) != 1:
-        raise ErreurSysteme(400, 'une adresse : un seul jeton attendu')
+        raise ErreurSysteme(400, 'jeton d\'API kstore invalide', {'code': 'kstore.jeton_invalide'})
+    if len(jetons) != n:
+        raise ErreurSysteme(400, f'{n} adresse(s) et {len(jetons)} jeton(s) : il faut un jeton par adresse. Cluster HA : '
+                                 f'les adresses de management des deux nœuds et un jeton par nœud, ex. {EXEMPLE_HA}',
+                            {'code': 'kstore.jetons_nombre', 'adresses': n, 'jetons': len(jetons)})
     return ','.join(jetons)
 
 
@@ -86,22 +128,24 @@ def ajouter(adresse: str, port: int, jeton: str, empreinte: str, acteur: str, em
         raise ErreurSysteme(400, str(e)) from None
     if store.q('SELECT id FROM systeme WHERE adresse=? AND port=?', (adresse, port)):
         raise ErreurSysteme(409, f'{adresse}:{port} est déjà enregistré')
+    a, version = adresse, None
     try:
         for a in adresse.split(','):            # chaque nœud contrôlé avec son propre jeton
             k = Kstore(a, port, emp, valider_un(jeton, adresse, a), acteur)
+            version = controler_version(k, a)
             cap = k.capacites()
             sy = k.systeme()
             if ',' not in adresse and (sy.get('ha') or {}).get('cluster'):
                 raise ErreurSysteme(400, f'{a} est un nœud du cluster HA {sy["ha"]["cluster"]} : ajouter le cluster par '
                                          'les adresses de management de ses deux nœuds, avec un jeton par nœud (un '
                                          'jeton kstore ne vaut que sur son nœud ; après une bascule, l\'autre nœud le '
-                                         'refuserait)')
+                                         f'refuserait), ex. {EXEMPLE_HA}',
+                                    {'code': 'kstore.noeud_ha', 'adresse': a, 'cluster': sy['ha']['cluster']})
         if ',' in adresse:
             sy = next((Kstore(a, port, emp, valider_un(jeton, adresse, a)).systeme() for a in adresse.split(',')
                        if _role(a, port, emp, valider_un(jeton, adresse, a)) == 'actif'), sy)
     except ErreurKstore as e:
-        raise ErreurSysteme(400 if e.statut in (401, 403) else 502,
-                            f'kstore refuse le jeton ou n\'a pas l\'API vSphere ({e.statut} : {e.detail})') from None
+        raise erreur_api(e, a, version) from None
     except tlspin.EmpreinteInattendue as e:
         raise ErreurSysteme(409, f'certificat présenté différent de celui confirmé ({e.vue})') from None
     except OSError as e:

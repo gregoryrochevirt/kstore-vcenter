@@ -1,5 +1,44 @@
 # Journal des versions — kstore vCenter Plugin
 
+## 1.1.4 — 2026-12-25
+
+- **Enregistrement préparé au déploiement de l'OVA, sans rien ressaisir** : l'adresse, le compte et le mot de passe
+  vCenter saisis dans les propriétés de l'OVA (`kvcp.vcenter`, `kvcp.vcenter_user`, `kvcp.vcenter_password`) servent
+  à l'enregistrement. Sans empreinte `kvcp.vcenter_thumbprint` (désormais facultative), le premier démarrage lit le
+  certificat du vCenter et met l'enregistrement en attente ; dès la connexion à la page d'administration, une
+  fenêtre affiche l'empreinte SHA-256 et le certificat du vCenter (sujet, émetteur, validité, noms) avec « Faire
+  confiance à ce certificat et enregistrer le plugin : Oui / Non ». Oui : enregistrement direct ; Non : rien, valeurs
+  conservées (bandeau et **Voir le certificat** dans l'onglet vCenter). Empreinte fournie et identique :
+  enregistrement automatique ; fournie et différente : refus et même fenêtre, avec l'avertissement. Mot de passe
+  conservé chiffré (AES-256-GCM) jusqu'à l'enregistrement, jamais en clair ni dans un journal.
+- Correction : l'enregistrement automatique du premier démarrage (empreinte fournie) ne pouvait pas aboutir :
+  l'appliance vérifiait son propre certificat par le réseau alors que son service web n'est lancé qu'après le
+  premier démarrage. L'empreinte est maintenant prise dans le fichier du certificat.
+- Adresse du vCenter (onglet vCenter et propriété `kvcp.vcenter`) : `https://hote`, `https://hote/`,
+  `https://hote/ui` et `hote:443` acceptés, ramenés au nom DNS ou à l'IP et au port (validation stricte : nom DNS ou
+  IP, port facultatif, rien d'autre) ; aide sous le champ : « Nom DNS ou IP du vCenter, ex. vcenter.exemple.local
+  (https:// accepté) ».
+- Compte vCenter sans les droits (`vim.fault.NoPermission`) : message clair avec le compte, le privilège refusé et
+  la marche à suivre (rôle Administrateur, ou `Extension.Register`, `Extension.Update`, `Extension.Unregister`,
+  à la racine du vCenter, propagés) au lieu de la trace pyVmomi brute ; erreurs de la page d'administration en
+  français et en anglais.
+- Ajout d'un système kstore : version lue sur `/api/health` avant l'API vSphere ; un kstore antérieur à 1.7.2 est
+  refusé avec « kstore <version> trop ancien : le plugin exige kstore 1.7.2 ou suivante. Mettre à jour kstore (page
+  Mises à jour) puis réessayer. » (auparavant : « kstore refuse le jeton ou n'a pas l'API vSphere (404 : Not
+  Found) ») ; jeton refusé (401 / 403 : vérifier le jeton de rôle vsphere) et API absente (404) distingués, en
+  français et en anglais.
+- Formulaire **Ajouter un système kstore** : aide sous l'adresse (« Cluster HA : les adresses de management des deux
+  nœuds, séparées par une virgule (ex. 192.0.2.11,192.0.2.12) ») et sous le jeton (« Cluster HA : un jeton par nœud,
+  créé sur chaque nœud, séparés par une virgule et dans le même ordre que les adresses (ex. jeton-01a,jeton-01b) »),
+  en français et en anglais. Nombre de jetons différent du nombre d'adresses, ou nœud de cluster HA ajouté seul :
+  message avec le même exemple.
+- **OVA signée** : manifeste `.mf` signé (RSA / SHA-256) et certificat de l'éditeur dans `kstore-vcenter-<v>.cert`
+  (format OVF DSP0243, celui de `ovftool --privateKey`), placés après le descripteur dans l'archive. L'assistant
+  *Déployer un modèle OVF* affiche « Éditeur : kstore vCenter Plugin (Certificat incorrect) » avec « Le certificat
+  est auto-signé » et « Le certificat n'est pas approuvé » : attendu pour un certificat autosigné (Ignorer, puis
+  Suivant). Clé hors dépôt, créée par `appliance/creer-cle-signature.sh`.
+- Propriétés de l'OVA en français et en anglais (section `Strings` en-US du descripteur).
+
 ## 1.1.3 — 2026-12-25
 
 - Interface en français : les textes internes des composants Clarity (libellés lus par les lecteurs d'écran,

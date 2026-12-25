@@ -69,10 +69,15 @@ Le plugin est livré sous la forme d'une **appliance virtuelle (OVA)**. Elle ser
 
 Résumé — détail dans [docs/installation.md](docs/installation.md) :
 
-1. Déployer `kstore-vcenter-<version>.ova` (vSphere Client > *Déployer un modèle OVF*), renseigner le réseau, le
-   mot de passe `admin` et, au choix, l'adresse du vCenter et un compte d'enregistrement.
-2. Ouvrir `https://<appliance>/`, se connecter en `admin`, onglet **vCenter** : lire le certificat du vCenter,
-   vérifier l'empreinte, enregistrer.
+1. Déployer `kstore-vcenter-<version>.ova` (vSphere Client > *Déployer un modèle OVF* ; OVA signée, certificat
+   d'éditeur autosigné affiché « non approuvé », c'est attendu), renseigner le réseau, le mot de passe `admin` et, au
+   choix, l'adresse du vCenter et un compte d'enregistrement (rôle Administrateur à la racine du vCenter, ou les
+   privilèges `Extension.Register`, `Extension.Update`, `Extension.Unregister`).
+2. Ouvrir `https://<appliance>/`, se connecter en `admin`. Avec le vCenter et le compte saisis au déploiement : la
+   page affiche aussitôt le certificat du vCenter, « Faire confiance à ce certificat et enregistrer le plugin :
+   Oui / Non » — Oui enregistre sans rien ressaisir (avec l'empreinte fournie au déploiement et identique,
+   l'enregistrement est déjà fait). Sinon, onglet **vCenter** : lire le certificat du vCenter, vérifier l'empreinte,
+   enregistrer.
 3. Recharger le vSphere Client : menu ☰ > **kstore**.
 
 Mise à jour : page d'administration, onglet **Mise à jour** (dernière version publiée, ou fichier `.kvcp`).
@@ -93,7 +98,10 @@ connexion).
 - Authentification par la session de l'utilisateur du vSphere Client (*clone ticket*) : chaque action est exécutée
   dans vCenter **avec les droits de cet utilisateur** ; trois privilèges propres au plugin (groupe *kstore vCenter
   Plugin*) contrôlent l'ajout de systèmes, le provisionnement et le déploiement.
-- Jetons d'API kstore et secrets de déploiement chiffrés au repos (AES-256-GCM, clé locale 0600).
+- Jetons d'API kstore, secrets de déploiement et mot de passe vCenter saisi au déploiement de l'OVA (le temps de la
+  confirmation) chiffrés au repos (AES-256-GCM, clé locale 0600).
+- OVA signée : manifeste SHA-256 signé (RSA / SHA-256) et certificat de l'éditeur dans le fichier `.cert` ; clé de
+  signature hors dépôt (`appliance/creer-cle-signature.sh`).
 - TLS vers kstore, vers vCenter et vers les BMC vérifié par empreinte SHA-256 épinglée à l'ajout ; identifiants des
   BMC chiffrés comme les jetons. L'ISO d'un serveur physique est servie à une adresse à jeton aléatoire (256 bits)
   révoquée à la fin de l'opération.
@@ -103,7 +111,8 @@ connexion).
 ## Construction
 
 ```
-appliance/build-ova.sh <version>     # → dist/kstore-vcenter-<version>.ova, .kvcp, SHA256SUMS
+appliance/creer-cle-signature.sh     # une fois : clé de signature des OVA, ~/.local/share/kstore-vcenter-signing/
+appliance/build-ova.sh <version>     # → dist/kstore-vcenter-<version>.ova (signée), .kvcp, SHA256SUMS
 ```
 
 Sans droits root (mmdebstrap en mode *unshare*). Paquets nécessaires : `mmdebstrap uidmap e2fsprogs fdisk mtools

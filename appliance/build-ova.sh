@@ -8,9 +8,11 @@
 #
 # Usage : appliance/build-ova.sh <version>        (ex. 1.0.0) → dist/kstore-vcenter-<v>.ova, .kvcp, SHA256SUMS
 #         KVCP_SEUL=1 appliance/build-ova.sh <v>   → fichier de mise à jour .kvcp seul
+# OVA signée si la clé de signature existe (voir plus bas, appliance/creer-cle-signature.sh).
 # Paquets hôtes : mmdebstrap uidmap e2fsprogs (libarchive) fdisk mtools grub-efi-amd64-bin qemu-utils, Node.js 20
 set -euo pipefail
 umask 022
+export PATH="$PATH:/usr/sbin:/sbin"          # sfdisk, mke2fs (hors PATH des comptes non root)
 V="${1:?version attendue (ex. 1.0.0)}"
 [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "version x.y.z attendue" >&2; exit 2; }
 ICI="$(cd "$(dirname "$0")" && pwd)"
@@ -98,8 +100,32 @@ python3 "$ICI/ovf.py" --version "$V" --vmdk "$W/ova/$VMDK" --capacite $((TOTAL *
   --sortie "$W/ova/kstore-vcenter-$V.ovf"
 ( cd "$W/ova" && for f in "kstore-vcenter-$V.ovf" "$VMDK"; do
     echo "SHA256($f)= $(sha256sum "$f" | cut -d' ' -f1)"; done > "kstore-vcenter-$V.mf" )
+# Signature du paquet OVF (DMTF DSP0243 § 5.1 : manifeste signé, fichier .cert = ligne
+# « SHA256(<nom>.mf)= <signature hex> » puis le certificat X.509 en PEM ; même format que « ovftool --privateKey »).
+# Clé et certificat hors dépôt : $KVCP_SIGNATURE (défaut ~/.local/share/kstore-vcenter-signing/), créés par
+# appliance/creer-cle-signature.sh. Sans eux : OVA non signée (avertissement), sauf KVCP_SIGNATURE_EXIGEE=1 (arrêt).
+SIG="${KVCP_SIGNATURE:-$HOME/.local/share/kstore-vcenter-signing}"
+FICHIERS=("kstore-vcenter-$V.ovf" "kstore-vcenter-$V.mf")
+if [ -r "$SIG/signature.key" ] && [ -r "$SIG/signature.crt" ]; then
+  MF="kstore-vcenter-$V.mf"
+  SIGNE="$(openssl dgst -sha256 -sign "$SIG/signature.key" "$W/ova/$MF" | od -An -v -tx1 | tr -d ' \n')"
+  { echo "SHA256($MF)= $SIGNE"; openssl x509 -in "$SIG/signature.crt" -outform PEM; } > "$W/ova/kstore-vcenter-$V.cert"
+  # contrôle : signature vérifiée avec la clé publique du certificat inclus
+  openssl x509 -in "$W/ova/kstore-vcenter-$V.cert" -pubkey -noout > "$W/sig.pub"
+  python3 -c 'import sys; sys.stdout.buffer.write(bytes.fromhex(open(sys.argv[1]).readline().split("= ")[1].strip()))' \
+    "$W/ova/kstore-vcenter-$V.cert" > "$W/sig.bin"
+  openssl dgst -sha256 -verify "$W/sig.pub" -signature "$W/sig.bin" "$W/ova/$MF"
+  rm -f "$W/sig.pub" "$W/sig.bin"
+  openssl x509 -in "$SIG/signature.crt" -noout -subject -issuer -enddate -fingerprint -sha256
+  FICHIERS+=("kstore-vcenter-$V.cert")
+elif [ "${KVCP_SIGNATURE_EXIGEE:-0}" = 1 ]; then
+  echo "clé de signature absente ($SIG/signature.key, signature.crt)" >&2; exit 3
+else
+  echo "AVERTISSEMENT : clé de signature absente ($SIG) : OVA non signée" >&2
+fi
 OVA="kstore-vcenter-$V.ova"
-tar -C "$W/ova" --owner=0 --group=0 --format=ustar -cf "$DIST/$OVA" "kstore-vcenter-$V.ovf" "kstore-vcenter-$V.mf" "$VMDK"
+# ordre DSP0243 : descripteur, manifeste, certificat, puis les fichiers dans l'ordre de References
+tar -C "$W/ova" --owner=0 --group=0 --format=ustar -cf "$DIST/$OVA" "${FICHIERS[@]}" "$VMDK"
 ( cd "$DIST" && sha256sum "$OVA" "$KVCP" > SHA256SUMS )
 chmod 644 "$DIST/$OVA" "$DIST/$KVCP" "$DIST/SHA256SUMS"
 rm -f "$W/disque.img" "$W/racine.img" "$W/esp.img"

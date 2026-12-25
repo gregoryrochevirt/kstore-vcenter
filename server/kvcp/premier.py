@@ -3,7 +3,8 @@ mot de passe admin, certificat TLS, puis enregistrement du plugin dans vCenter s
 
 Propriétés (transport com.vmware.guestInfo, lues par « vmware-rpctool info-get guestinfo.ovfEnv ») :
   kvcp.hostname, kvcp.ip (adresse/préfixe, vide = DHCP), kvcp.gateway, kvcp.dns (liste), kvcp.domain,
-  kvcp.ntp (liste), kvcp.admin_password, kvcp.vcenter, kvcp.vcenter_thumbprint (SHA-256), kvcp.vcenter_user,
+  kvcp.ntp (liste), kvcp.admin_password, kvcp.vcenter (nom DNS ou IP, https:// et port acceptés), kvcp.vcenter_thumbprint
+  (SHA-256, facultatif : sans elle, confirmation sur la page d'administration), kvcp.vcenter_user,
   kvcp.vcenter_password.
 Relancé à chaque démarrage : la configuration réseau suit les propriétés (modifiables dans vCenter, VM éteinte) ;
 le mot de passe admin n'est posé que s'il n'existe pas encore ; le certificat n'est recréé que si l'adresse change ;
@@ -20,7 +21,7 @@ import sys
 import time
 import xml.etree.ElementTree as ET
 
-from . import admin, cli, config, store, tlspin
+from . import admin, cli, config, store
 
 ETAT = os.path.join(config.VAR, 'premier.json')
 NETWORKD = '/etc/systemd/network/10-kvcp.network'
@@ -98,6 +99,35 @@ def adresse_courante(statique: str | None, delai: float = 90) -> str | None:
     return None
 
 
+def enregistrement_initial(p: dict, cible: str, etat: dict, **injecte) -> str | None:
+    """Enregistrement du plugin demandé par les propriétés OVF (voir vcattente) : une fois par couple (vCenter,
+    adresse de l'appliance). Sans empreinte, ou avec une empreinte différente, l'enregistrement est mis en attente de
+    confirmation sur la page d'administration, avec le compte et le mot de passe conservés (chiffré) : rien n'est à
+    ressaisir. Renvoie 'enregistre', 'attente', ou None (rien à faire / propriété invalide)."""
+    from . import vcattente
+    try:
+        hote, port = vcattente.normaliser_hote(p['kvcp.vcenter'])
+    except ValueError as e:
+        journal(f'kvcp.vcenter invalide ({e}) : enregistrement à faire depuis la page d\'administration')
+        return None
+    cle_reg = f'{hote}:{port}|{cible}'
+    if etat.get('enregistre') == cle_reg:
+        return None
+    if store.q('SELECT 1 FROM vcenter WHERE hote=? AND port=?', (hote, port)) and etat.get('attente') == cle_reg:
+        etat['enregistre'] = cle_reg            # confirmé depuis la page d'administration (« Oui »)
+        return None
+    try:
+        cible_vc = f'[{hote}]' if ':' in hote else hote
+        r = vcattente.premier_demarrage(cible_vc if port == 443 else f'{cible_vc}:{port}', p['kvcp.vcenter_user'],
+                                        p['kvcp.vcenter_password'], p.get('kvcp.vcenter_thumbprint', ''), cible,
+                                        443, journal=journal, **injecte)
+    except Exception as e:  # noqa: BLE001 — l'appliance démarre quand même ; l'erreur est journalisée
+        journal(f'enregistrement dans {hote} impossible : {type(e).__name__}')
+        return None
+    etat['enregistre' if r == 'enregistre' else 'attente'] = cle_reg
+    return r
+
+
 def main() -> int:
     os.makedirs(config.VAR, exist_ok=True)
     os.makedirs(config.ETC, exist_ok=True)
@@ -151,26 +181,8 @@ def main() -> int:
         subprocess.run(['chown', '-R', 'kvcp:kvcp', chemin], check=False)
     os.chmod(config.ETC, 0o750)
     vc = p.get('kvcp.vcenter', '')
-    cle_reg = f'{vc}|{cible}'
-    if vc and p.get('kvcp.vcenter_user') and p.get('kvcp.vcenter_password') and etat.get('enregistre') != cle_reg:
-        emp = p.get('kvcp.vcenter_thumbprint', '')
-        try:
-            vu = tlspin.lire_certificat(vc, 443)[0]
-            if not emp or tlspin.normaliser(emp) != vu:
-                raise RuntimeError(f'empreinte du certificat de {vc} ({vu}) différente de kvcp.vcenter_thumbprint ; '
-                                   'enregistrement à faire depuis la page d\'administration')
-            from pyVim.connect import Disconnect
-            from . import vcregister
-            si = vcregister.connecter(vc, p['kvcp.vcenter_user'], p['kvcp.vcenter_password'], vu)
-            try:
-                r = vcregister.enregistrer(si, cible, 443, 'premier-demarrage', vc, vu)
-            finally:
-                Disconnect(si)
-            etat['enregistre'] = cle_reg
-            journal(f'plugin {r["action"]} dans {vc}')
-        except Exception as e:  # noqa: BLE001 — l'appliance démarre quand même ; l'erreur est journalisée
-            journal(f'enregistrement dans {vc} impossible : {e}')
-            store.audit('premier-demarrage', 'vcenter.enregistrer', vc, 'echec', {'erreur': str(e)[:500]})
+    if vc and p.get('kvcp.vcenter_user') and p.get('kvcp.vcenter_password') and cible:
+        enregistrement_initial(p, cible, etat)
     with open(ETAT, 'w') as f:
         json.dump(etat, f)
     subprocess.run(['chown', '-R', 'kvcp:kvcp', config.VAR, config.ETC], check=False)
