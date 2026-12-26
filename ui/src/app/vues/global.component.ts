@@ -281,7 +281,7 @@ export class GlobalComponent implements OnInit {
   }
 
   acces() {
-    this.sdk.ouvrir('action/operation', this.i18n.t('Accès administrateur kstore'), 640, 520, null,
+    this.sdk.ouvrir('action/operation', this.i18n.t('Accès administrateur kstore'), 640, 680, null,
       { operation: this.selOp.id, acces: true }, () => {});
   }
 }

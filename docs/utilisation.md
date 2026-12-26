@@ -49,8 +49,9 @@ Un système injoignable n'a pas de point pour le relevé concerné. Retirer un s
 ### Onglet Opérations
 
 Opérations du plugin (provisionnement, déploiement, bonnes pratiques) : initiateur, objet, heure de début et de fin,
-état, progression ; **Détails...** affiche le journal. Pour un déploiement : **Accès administrateur...** (compte,
-mot de passe et secret TOTP du kstore déployé) et **Finaliser l'ajout** (ajout au plugin d'un kstore déployé dont la
+état, progression ; **Détails...** affiche le journal. Pour un déploiement : **Accès administrateur...** (compte
+kstore-admin du kstore déployé : QR code à scanner avec l'application d'authentification, secret TOTP en texte
+dessous pour une saisie manuelle, URI otpauth ; même écran à la fin de l'assistant de déploiement) et **Finaliser l'ajout** (ajout au plugin d'un kstore déployé dont la
 version ne connaissait pas encore le jeton « vSphere »).
 
 ## 2. Cluster et hôte

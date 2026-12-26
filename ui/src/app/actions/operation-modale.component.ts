@@ -18,12 +18,7 @@ import { Dialogue } from './base';
     </div>
     <kvcp-operation *ngIf="!acces" [id]="operation"></kvcp-operation>
     <ng-container *ngIf="acces">
-      <p>{{ 'Compte kstore-admin : enrôlez ce secret dans une application d\\'authentification (TOTP, SHA-1, 6 chiffres, 30 s).' | t }}</p>
-      <div class="kvcp-nv" *ngIf="a">
-        <span class="k">{{ 'Utilisateur' | t }}</span><span>{{ a.utilisateur }}</span>
-        <span class="k">{{ 'Secret' | t }}</span><span class="kvcp-mono">{{ a.totp }}</span>
-        <span class="k">URI</span><span class="kvcp-mono">{{ a.otpauth }}</span>
-      </div>
+      <kvcp-qr-totp [acces]="a"></kvcp-qr-totp>
     </ng-container>
   </div>
   <div class="modal-footer">

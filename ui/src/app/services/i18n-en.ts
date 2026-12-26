@@ -1,5 +1,10 @@
 /** Traduction anglaise des textes de l'interface (clé = texte français). Contrôle : tools/i18n_extraire.py. */
 export const EN: { [fr: string]: string } = {
+  "Compte {0} : scannez ce QR code avec une application d'authentification (TOTP, SHA-1, 6 chiffres, 30 s).": "{0} account: scan this QR code with an authenticator app (TOTP, SHA-1, 6 digits, 30 s).",
+  "Il reste consultable par « Accès administrateur... » dans la liste des opérations.": "It remains available through \"Administrator Access...\" in the operations list.",
+  "Le secret est à saisir dans l'application si le QR code ne peut pas être scanné.": "Enter the secret in the app if the QR code cannot be scanned.",
+  "QR code du secret TOTP": "QR code of the TOTP secret",
+  "QR code indisponible : saisissez le secret ci-dessous dans l'application.": "QR code unavailable: enter the secret below in the app.",
   "Sombre": "Dark",
   "Ports": "Ports",
   "Ports et flux réseau": "Ports and network flows",

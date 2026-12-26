@@ -1,5 +1,21 @@
 # Journal des versions — kstore vCenter Plugin
 
+## 1.1.5 — 2026-12-26
+
+- **QR code de l'accès administrateur** : l'écran « Accès administrateur » (fin de l'assistant de déploiement et
+  bouton **Accès administrateur...** de l'onglet Opérations) n'affichait que le secret TOTP et l'URI otpauth, sans QR
+  code. Le serveur génère maintenant le QR code en SVG (`kvcp/qr.py`, champ `qr_svg` de
+  `GET /api/deploiement/<id>/acces`), affiché sur un cadre blanc lisible en thème clair et sombre, avec le secret en
+  texte dessous (groupes de 4 caractères) et l'URI ; textes en français et en anglais. Libellé de l'URI au format de
+  kstore : `kstore (<nom de la VM>):kstore-admin`.
+- Bibliothèque `qrcode` (BSD) du paquet Debian `python3-qrcode` copiée dans le paquet du serveur
+  (`kvcp/_vendor/qrcode`, licence à côté) par `appliance/build-ova.sh` : une appliance mise à jour par le fichier
+  `.kvcp` (qui n'installe pas de paquet Debian) affiche aussi le QR code. Contrôle à la construction (QR généré
+  depuis le paquet assemblé).
+- Fenêtre « Accès administrateur kstore » agrandie (640 × 680) pour le QR code.
+- Tests : `tests/test_qr.py` (format de l'URI, secret refusé, SVG sans script). Captures sans vCenter :
+  `tools/essais/capture_qr.py` (SDK du vSphere Client simulé, vrai code du serveur pour la réponse).
+
 ## 1.1.4 — 2026-12-25
 
 - **Enregistrement préparé au déploiement de l'OVA, sans rien ressaisir** : l'adresse, le compte et le mot de passe

@@ -33,6 +33,16 @@ python3 "$RACINE/tools/i18n_extraire.py" >/dev/null
 
 echo "== paquet du serveur"
 cp -r "$RACINE/server/kvcp" "$W/stage/kvcp"
+# QR code de l'accès administrateur (1.1.5) : bibliothèque « qrcode » (BSD, pure Python) du paquet Debian
+# python3-qrcode copiée dans le paquet du serveur (kvcp/_vendor), pour qu'une appliance mise à jour par .kvcp l'ait
+# aussi (le .kvcp n'installe pas de paquet Debian) ; licence copiée à côté.
+rm -rf "$W/qrcode-deb" && mkdir -p "$W/qrcode-deb" "$W/stage/kvcp/_vendor"
+( cd "$W/qrcode-deb" && apt-get download python3-qrcode >/dev/null && dpkg-deb -x python3-qrcode_*.deb x )
+cp -r "$W/qrcode-deb/x/usr/lib/python3/dist-packages/qrcode" "$W/stage/kvcp/_vendor/qrcode"
+cp "$W/qrcode-deb/x/usr/share/doc/python3-qrcode/copyright" "$W/stage/kvcp/_vendor/qrcode.LICENSE"
+rm -rf "$W/stage/kvcp/_vendor/qrcode/tests" "$W/stage/kvcp/_vendor/qrcode/console_scripts.py"
+python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); from kvcp import qr; \
+  assert qr.svg(qr.otpauth("A" * 32, "kstore-admin")).startswith("<svg")' "$W/stage"
 find "$W/stage" -name __pycache__ -prune -exec rm -rf {} +
 chmod -R u=rwX,go=rX "$W/stage"
 echo "$V" > "$W/stage/kvcp/VERSION"

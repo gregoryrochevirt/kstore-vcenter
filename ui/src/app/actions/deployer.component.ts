@@ -410,11 +410,8 @@ interface Serveur { bmc: string; adresse: string; port: number; utilisateur: str
     <kvcp-operation [id]="operation" (fin)="finDeploiement($event)"></kvcp-operation>
     <ng-container *ngIf="acces">
       <h4>{{ 'Accès administrateur' | t }}</h4>
-      <p>{{ 'Compte kstore-admin : enrôlez ce secret dans une application d\\'authentification (TOTP, SHA-1, 6 chiffres, 30 s). Il reste consultable par « Accès administrateur... » dans la liste des opérations.' | t }}</p>
-      <div class="kvcp-nv">
-        <span class="k">{{ 'Secret' | t }}</span><span class="kvcp-mono">{{ acces.totp }}</span>
-        <span class="k">URI</span><span class="kvcp-mono">{{ acces.otpauth }}</span>
-      </div>
+      <kvcp-qr-totp [acces]="acces"></kvcp-qr-totp>
+      <p>{{ 'Il reste consultable par « Accès administrateur... » dans la liste des opérations.' | t }}</p>
     </ng-container>
   </ng-container>
 </kvcp-wizard>`,

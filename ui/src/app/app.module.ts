@@ -37,6 +37,7 @@ import { UnmapComponent } from './actions/unmap.component';
 import { ReseauActionComponent } from './actions/reseau-action.component';
 import { PortsComponent } from './partage/ports.component';
 import { AproposComponent } from './partage/apropos.component';
+import { QrTotpComponent } from './partage/qr-totp.component';
 
 loadCoreIconSet();
 loadEssentialIconSet();
@@ -77,7 +78,7 @@ const routes: Routes = [
     DatastoreComponent, ApplianceComponent, AjoutSystemeComponent, CreerComponent, DeployerComponent,
     PratiquesActionComponent, DatastoreActionComponent, OperationModaleComponent, GraphiqueComponent,
     CapaciteComponent, VmComponent, ReseauComponent, PolitiqueComponent, UnmapComponent, ReseauActionComponent,
-    PortsComponent, AproposComponent],
+    PortsComponent, AproposComponent, QrTotpComponent],
   imports: [BrowserModule, BrowserAnimationsModule, HttpClientModule, FormsModule, ClarityModule,
     RouterModule.forRoot(routes, { useHash: true })],
   bootstrap: [RacineComponent],

@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Resp
 from pyVmomi import vim, vmodl
 
 from . import (EXTENSION_KEY, __version__, admin, config, deploy, esxcli, kstore, manifest, operations, ova, planif,
-               bmc, physique, provision, reseau, store, systemes, tlspin, vcops, vcsession)
+               bmc, physique, provision, qr, reseau, store, systemes, tlspin, vcops, vcsession)
 
 app = FastAPI(title='kstore vCenter Plugin', version=__version__, docs_url=None, redoc_url=None, openapi_url=None)
 STATIC = os.path.join(os.path.dirname(__file__), 'static')
@@ -697,9 +697,10 @@ def deploiement_acces(oid: str, c: Ctx = Depends(ctx)):
         raise HTTPException(404, 'déploiement inconnu')
     s = deploy.lire_secret_deploiement(oid, o['resultat']['secret'])
     store.audit(c.utilisateur, 'deploiement.acces', oid)
-    return {'utilisateur': 'kstore-admin', 'totp': s['totp'],
-            'otpauth': f'otpauth://totp/kstore:kstore-admin?secret={s["totp"]}&issuer=kstore&algorithm=SHA1'
-                       '&digits=6&period=30'}
+    # QR code SVG généré ici (1.1.5) : l'écran « Accès administrateur » le montre toujours, secret en texte dessous
+    hote = str(o['resultat'].get('nom_vm') or o.get('objet') or '')
+    uri = qr.otpauth(s['totp'], 'kstore-admin', hote)
+    return {'utilisateur': 'kstore-admin', 'totp': s['totp'], 'otpauth': uri, 'qr_svg': qr.svg(uri)}
 
 
 # ----------------------------------------------------------------------------------------------- serveurs physiques

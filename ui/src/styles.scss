@@ -138,3 +138,12 @@ body[cds-theme=dark] .kvcp-apropos-slogan { border-left-color: rgb(73, 175, 217)
 .kvcp-attente .kvcp-question { margin-top: 0.9rem; }
 .kvcp-cert-details { margin-top: 0.2rem; font-size: 0.55rem;
   color: var(--cds-alias-typography-color-300, var(--cds-global-typography-color-300)); word-break: break-word; }
+
+/* Accès administrateur (1.1.5) : QR code sur cadre blanc dans les deux thèmes (les lecteurs exigent un fond clair) */
+.kvcp-qr-totp .kvcp-qr { background: #fff; padding: 12px; border-radius: 4px; display: inline-block; margin: 0.4rem 0 0.6rem; }
+.kvcp-qr-totp .kvcp-qr:empty { display: none; }
+.kvcp-qr-totp .kvcp-qr svg { width: 192px; height: 192px; display: block; }
+.kvcp-qr-totp .kvcp-qr svg path { fill: #000; }
+body[cds-theme=dark] .kvcp-qr-totp .kvcp-qr { box-shadow: 0 0 0 1px rgb(73, 89, 98); }
+.kvcp-qr-totp .kvcp-secret { font-size: 0.7rem; letter-spacing: 0.05em; }
+.kvcp-qr-totp .kvcp-qr-aide { margin-top: 0.3rem; font-size: 0.55rem; }
